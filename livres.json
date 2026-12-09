@@ -774,5 +774,19 @@
     "pdf": "pdfs/la-main-qui-demande-version-arabe-corrigee.pdf",
     "auteur": "صلاح الدين أحمد أبو سليمان",
     "langue": "العربية"
+  },
+  {
+    "slug": "le-tabac-edition-illustree",
+    "titre": "Le tabac — Une drogue légalisée, une dépendance banalisée",
+    "accroche": "Ses ravages sur la foi, la santé, la famille, les finances et la société musulmane — Son statut en islam : l’interdiction",
+    "description": "À la lumière du Coran, de la Sunna, des avis des savants et des connaissances scientifiques (OMS, CDC, études médicales), cet ouvrage illustré étudie les mécanismes de la dépendance à la nicotine, le statut juridique du tabac et de son commerce en islam, ses conséquences sur la santé, le foyer et les finances, ainsi que les moyens concrets de s’en libérer.",
+    "collection": "Foi, éthique et société",
+    "categorie": "Jurisprudence",
+    "categorie_id": "fiqh",
+    "pages": 36,
+    "date": "Décembre 2026",
+    "pdf": "pdfs/le-tabac-edition-illustree.pdf",
+    "auteur": "Salah Eddine Ahmed Abou Souleyman",
+    "langue": "Français"
   }
 ]

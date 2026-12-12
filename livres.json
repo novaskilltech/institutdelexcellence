@@ -803,5 +803,33 @@
     "auteur": "Dr Tawfîq ibn Ibrâhîm Damra (Édition française — Institut de l’Excellence)",
     "langue": "Français",
     "lien_youtube": "https://youtube.com/shorts/YpPzMBSo_bQ"
+  },
+  {
+    "slug": "al-moussalaha-islah-dhat-al-bayn",
+    "titre": "المصالحة — إصلاح ذات البين وصلة الأرحام",
+    "accroche": "إصلاح ذات البين، وصلة الأرحام، وترك الهجر والخصام — في ضوء آيات من سورة فصلت والأحاديث الواردة في فضل الإصلاح",
+    "description": "كم من خصومة كان يمكن أن تنتهي بكلمة سلام، وكم من رحم قُطعت بسبب كلمة أو مال أو سوء ظن! دعوة إيمانية وعملية إلى تطهير القلوب من الشحناء، ودفع السيئة بالحسنة، والمبادرة إلى الصلح وصلة الأرحام والعفو دون تضييع الحقوق، مع برنامج عملي للمصالحة في ضوء القرآن الكريم والسنة النبوية.",
+    "collection": "الأخلاق والتزكية",
+    "categorie": "Prière & spiritualité",
+    "categorie_id": "priere",
+    "pages": 26,
+    "date": "ديسمبر 2026",
+    "pdf": "pdfs/al-moussalaha-islah-dhat-al-bayn.pdf",
+    "auteur": "صلاح الدين أحمد أبو سليمان",
+    "langue": "العربية"
+  },
+  {
+    "slug": "la-reconciliation-guerir-les-conflits",
+    "titre": "La Réconciliation",
+    "accroche": "Guérir les conflits, préserver les liens de parenté et repousser le mal par le bien — À la lumière des versets de la sourate Fussilat et des hadiths sur la réconciliation",
+    "description": "Combien de familles se divisent pour une parole, un héritage ou une blessure ancienne ? À la lumière du Coran (sourate Fussilat, v. 34) et de la Sunna, cet ouvrage invite à repousser le mal par le bien, abandonner la rancœur, rétablir les liens de parenté et entreprendre une réconciliation sincère qui préserve la justice et les droits de chacun.",
+    "collection": "Éthique et spiritualité musulmanes",
+    "categorie": "Prière & spiritualité",
+    "categorie_id": "priere",
+    "pages": 26,
+    "date": "Décembre 2026",
+    "pdf": "pdfs/la-reconciliation-guerir-les-conflits.pdf",
+    "auteur": "Salah Eddine Ahmed Abou Soulayman",
+    "langue": "Français"
   }
 ]

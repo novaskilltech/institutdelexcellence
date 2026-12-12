@@ -788,5 +788,20 @@
     "pdf": "pdfs/le-tabac-edition-illustree.pdf",
     "auteur": "Salah Eddine Ahmed Abou Souleyman",
     "langue": "Français"
+  },
+  {
+    "slug": "l-itqan-prononciation-mots-du-coran",
+    "titre": "L’Itqân — La maîtrise de la prononciation de certains mots du Coran",
+    "accroche": "95 mots et points de récitation à prononcer avec précision selon Hafs par la voie d’ach-Châtibiyya (avec texte arabe en annexe)",
+    "description": "Édition française (avec extraits coraniques en fac-similé et édition arabe originale en annexe) du guide pratique du Dr Tawfîq ibn Ibrâhîm Damra : un manuel clair et sourcé recensant les 95 mots et règles subtiles du Noble Coran nécessitant une attention particulière selon la récitation de Hafs d’après ‘Âsim par la voie d’ach-Châtibiyya (prolongations, arrêts et reprises, sîn et sâd, imâla, tashîl, ishmâm, rawm).",
+    "collection": "Sciences de la récitation & Tajwîd",
+    "categorie": "Sciences du Coran",
+    "categorie_id": "coran",
+    "pages": 81,
+    "date": "Décembre 2026",
+    "pdf": "pdfs/l-itqan-prononciation-mots-du-coran.pdf",
+    "auteur": "Dr Tawfîq ibn Ibrâhîm Damra (Édition française — Institut de l’Excellence)",
+    "langue": "Français",
+    "lien_youtube": "https://youtube.com/shorts/YpPzMBSo_bQ"
   }
 ]

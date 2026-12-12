@@ -40,3 +40,18 @@
 .video-noscript{padding:20px;text-align:center;font-size:.88rem}
 @media(max-width:980px){.video-grid{grid-template-columns:1fr;gap:30px}}
 @media(max-width:680px){.nav-links a:first-child{display:inline-flex}.nav-links a:nth-child(2){display:none}.video-showcase{padding:54px 0}.video-stage{aspect-ratio:9/16;max-width:370px;margin-inline:auto;border-radius:20px}.video-play-overlay{padding:18px;gap:13px}.video-play-circle{width:54px;height:54px;font-size:1.15rem}.video-play-text strong{font-size:1.08rem}.video-actions .btn{flex:1}}
+/* Aperçu vidéo YouTube sur fiche livre (0 cookie avant clic) */
+.book-video-box{margin-top:64px;padding:42px;border-radius:20px;background:radial-gradient(circle at 85% 20%,rgba(212,175,98,.16),transparent 48%),linear-gradient(145deg,#0c2821,#163b33);color:#faf8f2;border:1px solid rgba(212,175,98,.38);display:grid;grid-template-columns:1.15fr .85fr;gap:42px;align-items:center;box-shadow:var(--shadow)}
+.book-video-info .eyebrow{color:#e2bf7d}
+.book-video-info h2{font-size:clamp(1.7rem,2.6vw,2.35rem);margin:10px 0 14px;color:#faf8f2}
+.book-video-info p{color:#cad8d1;line-height:1.8;margin:0 0 24px;font-size:.95rem}
+.book-yt-stage{position:relative;width:100%;border-radius:16px;overflow:hidden;background:#071a15;border:2px solid rgba(212,175,98,.6);box-shadow:0 20px 44px rgba(0,0,0,.4)}
+.book-yt-stage.short{aspect-ratio:9/16;max-width:295px;margin-inline:auto}
+.book-yt-stage.wide{aspect-ratio:16/9}
+.book-yt-facade{position:relative;width:100%;height:100%;padding:0;border:0;background:#071a15;display:block;color:#fff}
+.book-yt-facade img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.72);transition:transform .4s ease,filter .4s ease}
+.book-yt-facade:hover img{transform:scale(1.03);filter:brightness(.82)}
+.book-yt-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle,rgba(6,22,18,.2),rgba(6,22,18,.68))}
+.book-yt-label{font-size:.84rem;font-weight:800;letter-spacing:.04em;color:#f5e5bd;background:rgba(8,28,23,.82);padding:7px 14px;border-radius:999px;border:1px solid rgba(212,175,98,.45)}
+.book-yt-stage iframe{width:100%;height:100%;border:0;display:block}
+@media(max-width:860px){.book-video-box{grid-template-columns:1fr;padding:28px 22px;gap:28px;margin-top:44px}.book-yt-stage.short{max-width:320px}}

@@ -133,6 +133,9 @@ def build_entry(pdf_path: Path, page_count: int, pdf_meta: dict, sidecar: dict) 
         entry["auteur"] = author
     if sidecar.get("langue"):
         entry["langue"] = sidecar["langue"].strip()
+    for extra_key in ("lien_youtube", "lien_amazon", "lien_achat", "prix_broche"):
+        if sidecar.get(extra_key):
+            entry[extra_key] = str(sidecar[extra_key]).strip()
     return entry
 
 

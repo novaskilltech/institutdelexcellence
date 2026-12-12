@@ -68,4 +68,26 @@
       launchVideo(btn.tagName==='A');
     }));
   }
+  const ytStage=document.querySelector('[data-yt-stage]');
+  if(ytStage){
+    const loadYt=(scroll)=>{
+      if(scroll)document.querySelector('#apercu-video')?.scrollIntoView({behavior:'smooth',block:'center'});
+      if(ytStage.querySelector('iframe'))return;
+      const id=ytStage.dataset.ytId,title=ytStage.dataset.ytTitle||'Présentation vidéo';
+      if(!id)return;
+      const ifr=document.createElement('iframe');
+      ifr.src=`https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`;
+      ifr.title=title;
+      ifr.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      ifr.referrerPolicy='strict-origin-when-cross-origin';
+      ifr.allowFullscreen=true;
+      ytStage.innerHTML='';
+      ytStage.appendChild(ifr);
+    };
+    ytStage.querySelector('[data-yt-trigger]')?.addEventListener('click',()=>loadYt(false));
+    document.querySelectorAll('[data-yt-jump]').forEach(btn=>btn.addEventListener('click',e=>{
+      e.preventDefault();
+      loadYt(btn.tagName==='A');
+    }));
+  }
 })();

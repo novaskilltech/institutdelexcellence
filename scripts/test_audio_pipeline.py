@@ -73,6 +73,15 @@ class AudioPipelineTests(unittest.TestCase):
         self.assertEqual(gen.format_duration_label(1200, "ar"), "20 دقيقة")
         self.assertEqual(gen.format_duration_label(4200, "ar"), "1 س 10 د")
 
+    def test_cli_providers_and_mistral_defaults(self):
+        args_default = gen.parse_args(["--slug", "demo"])
+        self.assertEqual(args_default.provider, "openrouter")
+        self.assertEqual(gen.OPENROUTER_CLEAN_MODEL, "mistralai/mistral-small-3.2-24b-instruct")
+        args_mistral = gen.parse_args(["--provider", "mistral", "--mistral-voice-fr", "voice_592", "--slug", "demo"])
+        self.assertEqual(args_mistral.provider, "mistral")
+        self.assertEqual(args_mistral.mistral_model, "voxtral-mini-tts-3-0")
+        self.assertEqual(args_mistral.mistral_voice_fr, "voice_592")
+
     def test_build_audio_rendering_and_url_security(self):
         # Vérifie que build.py rejette les URL non sûres et génère un lecteur FR/AR valide.
         src = (ROOT / "build.py").read_text(encoding="utf-8")

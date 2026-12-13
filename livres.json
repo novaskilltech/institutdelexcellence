@@ -11,7 +11,15 @@
     "date": "Novembre 2026",
     "pdf": "pdfs/jeunes-compagnons-grands-heros.pdf",
     "auteur": "Institut de l’Excellence",
-    "langue": "fr"
+    "langue": "fr",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/jeunes-compagnons-grands-heros.mp3",
+      "duree_sec": 3091,
+      "duree": "52 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 23.58
+    }
   },
   {
     "slug": "le-waqf-et-libtida",
@@ -25,7 +33,15 @@
     "date": "Novembre 2026",
     "pdf": "pdfs/le-waqf-et-libtida.pdf",
     "auteur": "Sous la direction éditoriale de Salah Eddine Abou Soulaymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/le-waqf-et-libtida.mp3",
+      "duree_sec": 1899,
+      "duree": "32 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 14.49
+    }
   },
   {
     "slug": "se-tenir-devant-allah",
@@ -39,7 +55,15 @@
     "date": "Novembre 2026",
     "pdf": "pdfs/se-tenir-devant-allah.pdf",
     "auteur": "Institut de l’Excellence",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/se-tenir-devant-allah.mp3",
+      "duree_sec": 3284,
+      "duree": "55 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 25.06
+    }
   },
   {
     "slug": "leurs-premiers-pas-vers-la-priere",
@@ -53,7 +77,15 @@
     "date": "Novembre 2026",
     "pdf": "pdfs/leurs-premiers-pas-vers-la-priere.pdf",
     "auteur": "Institut de l’Excellence",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/leurs-premiers-pas-vers-la-priere.mp3",
+      "duree_sec": 1155,
+      "duree": "19 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 8.81
+    }
   },
   {
     "slug": "la-ithar-fi-al-qurubat",
@@ -66,7 +98,15 @@
     "pages": 20,
     "date": "Novembre 2026",
     "pdf": "pdfs/la-ithar-fi-al-qurubat.pdf",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/la-ithar-fi-al-qurubat.mp3",
+      "duree_sec": 1028,
+      "duree": "17 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 7.84
+    }
   },
   {
     "slug": "le-conseil-en-islam-edition-enrichie-nouveau-lien",
@@ -102,7 +142,15 @@
     "date": "Novembre 2026",
     "pdf": "pdfs/les-jardins-du-paradis-institut-de-l-excellence-edition-publiee.pdf",
     "auteur": "Institut de l’Excellence — sous la direction éditoriale de Salah Eddine Abou Soulaymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/les-jardins-du-paradis-institut-de-l-excellence-edition-publiee.mp3",
+      "duree_sec": 1213,
+      "duree": "20 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 9.26
+    }
   },
   {
     "slug": "une-montagne-de-recompenses",
@@ -116,7 +164,15 @@
     "date": "Novembre 2026",
     "pdf": "pdfs/une-montagne-de-recompenses.pdf",
     "langue": "Français",
-    "auteur": "Institut de l’Excellence"
+    "auteur": "Institut de l’Excellence",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/une-montagne-de-recompenses.mp3",
+      "duree_sec": 1376,
+      "duree": "23 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 10.5
+    }
   },
   {
     "slug": "badirou-aux-bonnes-oeuvres-edition-imprimable-a5",
@@ -130,7 +186,15 @@
     "date": "2026",
     "pdf": "pdfs/badirou-aux-bonnes-oeuvres-edition-imprimable-a5.pdf",
     "auteur": "Salah Eddine Abou Soulaymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/badirou-aux-bonnes-oeuvres-edition-imprimable-a5.mp3",
+      "duree_sec": 1546,
+      "duree": "26 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 11.79
+    }
   },
   {
     "slug": "guide-hajj-omra-epreuve-du-caractere-2026",
@@ -144,7 +208,15 @@
     "date": "2026",
     "pdf": "pdfs/guide-hajj-omra-epreuve-du-caractere-2026.pdf",
     "auteur": "Sous la direction éditoriale de Salah Eddine Abou Soulaymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/guide-hajj-omra-epreuve-du-caractere-2026.mp3",
+      "duree_sec": 779,
+      "duree": "13 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 5.94
+    }
   },
   {
     "slug": "je-suis-le-coran-ton-compagnon-novaskilltech-fr",
@@ -158,7 +230,15 @@
     "date": "2026",
     "pdf": "pdfs/je-suis-le-coran-ton-compagnon-novaskilltech-fr.pdf",
     "auteur": "Sous la direction éditoriale de Salah Eddine Abou Soulaymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/je-suis-le-coran-ton-compagnon-novaskilltech-fr.mp3",
+      "duree_sec": 1164,
+      "duree": "19 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 8.88
+    }
   },
   {
     "slug": "khalid-ibn-al-walid-le-fer-et-le-destin-nouvelle-couverture",
@@ -173,7 +253,15 @@
     "pdf": "pdfs/khalid-ibn-al-walid-le-fer-et-le-destin-nouvelle-couverture.pdf",
     "auteur": "Sous la direction éditoriale de Salah Eddine Abou Soulaymane (d’après le Dr Roy Casagranda)",
     "langue": "Français",
-    "lien_amazon": "https://amzn.eu/d/0fuXREkV"
+    "lien_amazon": "https://amzn.eu/d/0fuXREkV",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/khalid-ibn-al-walid-le-fer-et-le-destin-nouvelle-couverture.mp3",
+      "duree_sec": 3903,
+      "duree": "1 h 05",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 29.78
+    }
   },
   {
     "slug": "le-coraniste-repenti-edition-finale",
@@ -188,7 +276,15 @@
     "pdf": "pdfs/le-coraniste-repenti-edition-finale.pdf",
     "auteur": "Salah Eddine Ahmed",
     "langue": "Français",
-    "lien_amazon": "https://amzn.eu/d/0iwcaL8w"
+    "lien_amazon": "https://amzn.eu/d/0iwcaL8w",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/le-coraniste-repenti-edition-finale.mp3",
+      "duree_sec": 18485,
+      "duree": "5 h 08",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 141.03
+    }
   },
   {
     "slug": "livret-pudeur-sacralite-la-mecque-v1",
@@ -202,7 +298,15 @@
     "date": "2026",
     "pdf": "pdfs/livret-pudeur-sacralite-la-mecque-v1.pdf",
     "auteur": "Salah Eddine Abou Soulaymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/livret-pudeur-sacralite-la-mecque-v1.mp3",
+      "duree_sec": 1305,
+      "duree": "22 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 9.96
+    }
   },
   {
     "slug": "quand-la-faiblesse-de-jugement-fr-final",
@@ -216,7 +320,15 @@
     "date": "2026",
     "pdf": "pdfs/quand-la-faiblesse-de-jugement-fr-final.pdf",
     "auteur": "Salah Eddine Ahmed Abou Soulaymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/quand-la-faiblesse-de-jugement-fr-final.mp3",
+      "duree_sec": 934,
+      "duree": "16 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 7.13
+    }
   },
   {
     "slug": "jumua-mubaraka-institut-excellence-avec-couverture",
@@ -229,7 +341,15 @@
     "pages": 33,
     "date": "Novembre 2026",
     "pdf": "pdfs/jumua-mubaraka-institut-excellence-avec-couverture.pdf",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/jumua-mubaraka-institut-excellence-avec-couverture.mp3",
+      "duree_sec": 1500,
+      "duree": "25 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 11.45
+    }
   },
   {
     "slug": "quand-la-priere-nous-parait-trop-longue-edition-corrigee-avec-couverture",
@@ -243,7 +363,15 @@
     "date": "Novembre 2026",
     "pdf": "pdfs/quand-la-priere-nous-parait-trop-longue-edition-corrigee-avec-couverture.pdf",
     "auteur": "Institut de l’Excellence",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/quand-la-priere-nous-parait-trop-longue-edition-corrigee-avec-couverture.mp3",
+      "duree_sec": 961,
+      "duree": "16 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 7.33
+    }
   },
   {
     "slug": "quand-la-religion-devient-la-balance-livret-a5",
@@ -256,7 +384,15 @@
     "pages": 40,
     "date": "Novembre 2026",
     "pdf": "pdfs/quand-la-religion-devient-la-balance-livret-a5.pdf",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/quand-la-religion-devient-la-balance-livret-a5.mp3",
+      "duree_sec": 1750,
+      "duree": "29 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 13.35
+    }
   },
   {
     "slug": "une-table-une-famille-une-benediction-livret-a5",
@@ -269,7 +405,15 @@
     "pages": 34,
     "date": "Novembre 2026",
     "pdf": "pdfs/une-table-une-famille-une-benediction-livret-a5.pdf",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/une-table-une-famille-une-benediction-livret-a5.mp3",
+      "duree_sec": 1667,
+      "duree": "28 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 12.72
+    }
   },
   {
     "slug": "sharh-nuzhat-al-mushtagheleen-ibn-al-qasih-a5-couverture-signee",
@@ -283,7 +427,15 @@
     "date": "Novembre 2026",
     "pdf": "pdfs/sharh-nuzhat-al-mushtagheleen-ibn-al-qasih-a5-couverture-signee.pdf",
     "auteur": "صلاح الدين أحمد أبو سليمان",
-    "langue": "العربية"
+    "langue": "العربية",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/sharh-nuzhat-al-mushtagheleen-ibn-al-qasih-a5-couverture-signee.mp3",
+      "duree_sec": 710,
+      "duree": "12 دقيقة",
+      "langue": "ar-SA",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 5.42
+    }
   },
   {
     "slug": "1",
@@ -297,7 +449,15 @@
     "date": "Novembre 2026",
     "pdf": "pdfs/1.pdf",
     "auteur": "صلاح الدين أحمد أبو سليمان",
-    "langue": "العربية"
+    "langue": "العربية",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/1.mp3",
+      "duree_sec": 5533,
+      "duree": "1 س 32 د",
+      "langue": "ar-SA",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 42.21
+    }
   },
   {
     "slug": "grand-manuel-calligraphie-arabe-volume-1",
@@ -411,7 +571,15 @@
     "date": "Novembre 2026",
     "pdf": "pdfs/le-parfum-institut-excellence-edition-corrigee-2026.pdf",
     "auteur": "Salah Eddine Ahmed Abou Souleymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/le-parfum-institut-excellence-edition-corrigee-2026.mp3",
+      "duree_sec": 1354,
+      "duree": "23 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 10.33
+    }
   },
   {
     "slug": "accueillir-la-mort-famille-nouvelle-couverture-a5",
@@ -425,7 +593,15 @@
     "date": "Novembre 2026",
     "pdf": "pdfs/accueillir-la-mort-famille-nouvelle-couverture-a5.pdf",
     "auteur": "Salah Eddine Ahmed Abou Souleymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/accueillir-la-mort-famille-nouvelle-couverture-a5.mp3",
+      "duree_sec": 1635,
+      "duree": "27 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 12.48
+    }
   },
   {
     "slug": "le-voile-une-adoration-qui-traverse-les-siecles-edition-a5",
@@ -439,7 +615,15 @@
     "date": "Novembre 2026",
     "pdf": "pdfs/le-voile-une-adoration-qui-traverse-les-siecles-edition-a5.pdf",
     "auteur": "Salah Eddine Ahmed Abou Soulaymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/le-voile-une-adoration-qui-traverse-les-siecles-edition-a5.mp3",
+      "duree_sec": 4647,
+      "duree": "1 h 17",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 35.46
+    }
   },
   {
     "slug": "quand-la-laicite-devient-une-religion-essai-a5-edition-chamois",
@@ -453,7 +637,15 @@
     "date": "Novembre 2026",
     "pdf": "pdfs/quand-la-laicite-devient-une-religion-essai-a5-edition-chamois.pdf",
     "auteur": "Salah Eddine Ahmed Abou Souleymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/quand-la-laicite-devient-une-religion-essai-a5-edition-chamois.mp3",
+      "duree_sec": 2272,
+      "duree": "38 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 17.33
+    }
   },
   {
     "slug": "risala-ila-al-muwazzafin-a5",
@@ -467,7 +659,15 @@
     "date": "2026",
     "pdf": "pdfs/risala-ila-al-muwazzafin-a5.pdf",
     "auteur": "صلاح الدين أحمد أبو سليمان",
-    "langue": "العربية"
+    "langue": "العربية",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/risala-ila-al-muwazzafin-a5.mp3",
+      "duree_sec": 1292,
+      "duree": "22 دقيقة",
+      "langue": "ar-SA",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 9.86
+    }
   },
   {
     "slug": "sois-indulgent-edition-internet",
@@ -481,7 +681,15 @@
     "date": "Novembre 2026",
     "pdf": "pdfs/sois-indulgent-edition-internet.pdf",
     "auteur": "Salah Eddine Ahmed Abou Soulaymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/sois-indulgent-edition-internet.mp3",
+      "duree_sec": 1656,
+      "duree": "28 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 12.63
+    }
   },
   {
     "slug": "comment-la-civilisation-islamique-a-eclaire-l-europe",
@@ -495,7 +703,15 @@
     "date": "Novembre 2026",
     "pdf": "pdfs/comment-la-civilisation-islamique-a-eclaire-l-europe.pdf",
     "auteur": "Salah Eddine Ahmed Abou Soulaymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/comment-la-civilisation-islamique-a-eclaire-l-europe.mp3",
+      "duree_sec": 2509,
+      "duree": "42 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 19.15
+    }
   },
   {
     "slug": "saladin-l-ascension-institut-de-l-excellence-2026-lecture-a5",
@@ -509,7 +725,15 @@
     "date": "Novembre 2026",
     "pdf": "pdfs/saladin-l-ascension-institut-de-l-excellence-2026-lecture-a5.pdf",
     "auteur": "Salah Eddine Ahmed Abou Soulaymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/saladin-l-ascension-institut-de-l-excellence-2026-lecture-a5.mp3",
+      "duree_sec": 2753,
+      "duree": "46 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 21.01
+    }
   },
   {
     "slug": "age-d-or-islamique-institut-de-l-excellence-lecture",
@@ -523,7 +747,15 @@
     "date": "Novembre 2026",
     "pdf": "pdfs/age-d-or-islamique-institut-de-l-excellence-lecture.pdf",
     "auteur": "Salah Eddine Ahmed Abou Soulaymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/age-d-or-islamique-institut-de-l-excellence-lecture.mp3",
+      "duree_sec": 2087,
+      "duree": "35 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 15.92
+    }
   },
   {
     "slug": "al-andalus-aux-portes-de-cordoue-lecture-a5",
@@ -537,7 +769,15 @@
     "date": "Novembre 2026",
     "pdf": "pdfs/al-andalus-aux-portes-de-cordoue-lecture-a5.pdf",
     "auteur": "Salah Eddine Ahmed Abou Soulaymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/al-andalus-aux-portes-de-cordoue-lecture-a5.mp3",
+      "duree_sec": 2309,
+      "duree": "38 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 17.62
+    }
   },
   {
     "slug": "les-croisades-tome-ii-livret-avec-couverture",
@@ -552,7 +792,15 @@
     "pdf": "pdfs/les-croisades-tome-ii-livret-avec-couverture.pdf",
     "cover": "assets/img/couvertures/les-croisades-tome-ii-livret-avec-couverture.jpg",
     "auteur": "Salah Eddine Ahmed Abou Soulaymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/les-croisades-tome-ii-livret-avec-couverture.mp3",
+      "duree_sec": 1949,
+      "duree": "32 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 14.87
+    }
   },
   {
     "slug": "livret-pourquoi-age-or-islamique-institut-excellence",
@@ -567,7 +815,15 @@
     "pdf": "pdfs/livret-pourquoi-age-or-islamique-institut-excellence.pdf",
     "cover": "assets/img/couvertures/livret-pourquoi-age-or-islamique-institut-excellence.jpg",
     "auteur": "Salah Eddine Ahmed Abou Soulaymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/livret-pourquoi-age-or-islamique-institut-excellence.mp3",
+      "duree_sec": 2049,
+      "duree": "34 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 15.63
+    }
   },
   {
     "slug": "saladin-tome-iv-edition-lecture",
@@ -582,7 +838,15 @@
     "pdf": "pdfs/saladin-tome-iv-edition-lecture.pdf",
     "cover": "assets/img/couvertures/saladin-tome-iv-edition-lecture.jpg",
     "auteur": "Salah Eddine Ahmed Abou Soulaymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/saladin-tome-iv-edition-lecture.mp3",
+      "duree_sec": 2364,
+      "duree": "39 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 18.04
+    }
   },
   {
     "slug": "mehmed-ii-fatih-livret-couverture-modifiee-a5",
@@ -597,7 +861,15 @@
     "pdf": "pdfs/mehmed-ii-fatih-livret-couverture-modifiee-a5.pdf",
     "cover": "assets/img/couvertures/mehmed-ii-fatih-livret-couverture-modifiee-a5.jpg",
     "auteur": "Salah Eddine Ahmed Abou Soulaymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/mehmed-ii-fatih-livret-couverture-modifiee-a5.mp3",
+      "duree_sec": 2305,
+      "duree": "38 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 17.58
+    }
   },
   {
     "slug": "comment-le-moyen-orient-a-ete-transforme-a5-couverture-sans-visages",
@@ -612,7 +884,15 @@
     "pdf": "pdfs/comment-le-moyen-orient-a-ete-transforme-a5-couverture-sans-visages.pdf",
     "cover": "assets/img/couvertures/comment-le-moyen-orient-a-ete-transforme-a5-couverture-sans-visages.jpg",
     "auteur": "Salah Eddine Ahmed Abou Soulaymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/comment-le-moyen-orient-a-ete-transforme-a5-couverture-sans-visages.mp3",
+      "duree_sec": 2668,
+      "duree": "44 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 20.36
+    }
   },
   {
     "slug": "les-croisades-tome-i-jerusalem-1099-institut-de-l-excellence",
@@ -627,7 +907,15 @@
     "pdf": "pdfs/les-croisades-tome-i-jerusalem-1099-institut-de-l-excellence.pdf",
     "cover": "assets/img/couvertures/les-croisades-tome-i-jerusalem-1099-institut-de-l-excellence.jpg",
     "auteur": "Salah Eddine Ahmed Abou Soulaymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/les-croisades-tome-i-jerusalem-1099-institut-de-l-excellence.mp3",
+      "duree_sec": 1922,
+      "duree": "32 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 14.66
+    }
   },
   {
     "slug": "avant-de-juger-ton-frere-livret-institut-de-l-excellence",
@@ -641,7 +929,15 @@
     "date": "Novembre 2026",
     "pdf": "pdfs/avant-de-juger-ton-frere-livret-institut-de-l-excellence.pdf",
     "auteur": "Salah Eddine Ahmed Abou Soulaymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/avant-de-juger-ton-frere-livret-institut-de-l-excellence.mp3",
+      "duree_sec": 1920,
+      "duree": "32 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 14.65
+    }
   },
   {
     "slug": "ibn-sina-mille-ans-d-heritage-institut-de-l-excellence",
@@ -655,7 +951,15 @@
     "date": "Novembre 2026",
     "pdf": "pdfs/ibn-sina-mille-ans-d-heritage-institut-de-l-excellence.pdf",
     "auteur": "Salah Eddine Ahmed Abou Soulaymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/ibn-sina-mille-ans-d-heritage-institut-de-l-excellence.mp3",
+      "duree_sec": 1614,
+      "duree": "27 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 12.32
+    }
   },
   {
     "slug": "le-petrole-les-empires-et-le-moyen-orient-institut-de-l-excellence",
@@ -669,7 +973,15 @@
     "date": "Novembre 2026",
     "pdf": "pdfs/le-petrole-les-empires-et-le-moyen-orient-institut-de-l-excellence.pdf",
     "auteur": "Salah Eddine Ahmed Abou Soulaymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/le-petrole-les-empires-et-le-moyen-orient-institut-de-l-excellence.mp3",
+      "duree_sec": 1948,
+      "duree": "32 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 14.86
+    }
   },
   {
     "slug": "avant-copernic-ibn-al-shatir-institut-excellence",
@@ -683,7 +995,15 @@
     "date": "Novembre 2026",
     "pdf": "pdfs/avant-copernic-ibn-al-shatir-institut-excellence.pdf",
     "auteur": "Salah Eddine Ahmed Abou Soulaymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/avant-copernic-ibn-al-shatir-institut-excellence.mp3",
+      "duree_sec": 3922,
+      "duree": "1 h 05",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 29.92
+    }
   },
   {
     "slug": "al-murafiq-al-salih-fi-rihlat-al-umra",
@@ -719,7 +1039,15 @@
     "date": "Novembre 2026",
     "pdf": "pdfs/les-100-bienfaits-du-rappel-d-allah.pdf",
     "auteur": "Salah Eddine Ahmed Abou Soulaymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/les-100-bienfaits-du-rappel-d-allah.mp3",
+      "duree_sec": 1947,
+      "duree": "32 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 14.85
+    }
   },
   {
     "slug": "la-douceur-parure-du-mariage",
@@ -733,7 +1061,15 @@
     "date": "Novembre 2026",
     "pdf": "pdfs/la-douceur-parure-du-mariage.pdf",
     "auteur": "Salah Eddine Ahmed Abou Soulaymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/la-douceur-parure-du-mariage.mp3",
+      "duree_sec": 1441,
+      "duree": "24 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 10.99
+    }
   },
   {
     "slug": "medine-la-ville-que-le-prophete-aimait",
@@ -747,7 +1083,15 @@
     "date": "Novembre 2026",
     "pdf": "pdfs/medine-la-ville-que-le-prophete-aimait.pdf",
     "auteur": "Salah Eddine Ahmed Abou Soulaymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/medine-la-ville-que-le-prophete-aimait.mp3",
+      "duree_sec": 2109,
+      "duree": "35 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 16.09
+    }
   },
   {
     "slug": "les-maladies-du-coeur-et-leurs-remedes",
@@ -761,7 +1105,15 @@
     "date": "Novembre 2026",
     "pdf": "pdfs/les-maladies-du-coeur-et-leurs-remedes.pdf",
     "auteur": "Salah Eddine Ahmed Abou Soulaymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/les-maladies-du-coeur-et-leurs-remedes.mp3",
+      "duree_sec": 2891,
+      "duree": "48 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 22.06
+    }
   },
   {
     "slug": "la-main-qui-demande-et-la-main-qui-donne",
@@ -775,7 +1127,15 @@
     "date": "Novembre 2026",
     "pdf": "pdfs/la-main-qui-demande-et-la-main-qui-donne.pdf",
     "auteur": "Salah Eddine Ahmed Abou Soulaymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/la-main-qui-demande-et-la-main-qui-donne.mp3",
+      "duree_sec": 584,
+      "duree": "10 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 4.46
+    }
   },
   {
     "slug": "la-main-qui-demande-version-arabe-corrigee",
@@ -789,7 +1149,15 @@
     "date": "Novembre 2026",
     "pdf": "pdfs/la-main-qui-demande-version-arabe-corrigee.pdf",
     "auteur": "صلاح الدين أحمد أبو سليمان",
-    "langue": "العربية"
+    "langue": "العربية",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/la-main-qui-demande-version-arabe-corrigee.mp3",
+      "duree_sec": 822,
+      "duree": "14 دقيقة",
+      "langue": "ar-SA",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 6.27
+    }
   },
   {
     "slug": "le-tabac-edition-illustree",
@@ -803,7 +1171,15 @@
     "date": "Décembre 2026",
     "pdf": "pdfs/le-tabac-edition-illustree.pdf",
     "auteur": "Salah Eddine Ahmed Abou Souleyman",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/le-tabac-edition-illustree.mp3",
+      "duree_sec": 1526,
+      "duree": "25 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 11.64
+    }
   },
   {
     "slug": "l-itqan-prononciation-mots-du-coran",
@@ -818,7 +1194,15 @@
     "pdf": "pdfs/l-itqan-prononciation-mots-du-coran.pdf",
     "auteur": "Dr Tawfîq ibn Ibrâhîm Damra (Édition française — Institut de l’Excellence)",
     "langue": "Français",
-    "lien_youtube": "https://youtube.com/shorts/YpPzMBSo_bQ"
+    "lien_youtube": "https://youtube.com/shorts/YpPzMBSo_bQ",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/l-itqan-prononciation-mots-du-coran.mp3",
+      "duree_sec": 2329,
+      "duree": "39 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 17.77
+    }
   },
   {
     "slug": "al-moussalaha-islah-dhat-al-bayn",
@@ -832,7 +1216,15 @@
     "date": "ديسمبر 2026",
     "pdf": "pdfs/al-moussalaha-islah-dhat-al-bayn.pdf",
     "auteur": "صلاح الدين أحمد أبو سليمان",
-    "langue": "العربية"
+    "langue": "العربية",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/al-moussalaha-islah-dhat-al-bayn.mp3",
+      "duree_sec": 1462,
+      "duree": "24 دقيقة",
+      "langue": "ar-SA",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 11.16
+    }
   },
   {
     "slug": "la-reconciliation-guerir-les-conflits",
@@ -846,6 +1238,14 @@
     "date": "Décembre 2026",
     "pdf": "pdfs/la-reconciliation-guerir-les-conflits.pdf",
     "auteur": "Salah Eddine Ahmed Abou Soulayman",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/la-reconciliation-guerir-les-conflits.mp3",
+      "duree_sec": 1657,
+      "duree": "28 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 12.64
+    }
   }
 ]

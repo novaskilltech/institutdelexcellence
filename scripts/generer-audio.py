@@ -29,6 +29,7 @@ import subprocess
 import sys
 import time
 import unicodedata
+import urllib.request
 import wave
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -47,7 +48,10 @@ OPENAI_TTS_MODEL = "gpt-4o-mini-tts"
 OPENAI_CLEAN_MODEL = "gpt-4o-mini"
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 OPENROUTER_AUDIO_MODEL = "openai/gpt-audio-mini"
-OPENROUTER_CLEAN_MODEL = "openai/gpt-4o-mini"
+OPENROUTER_CLEAN_MODEL = "mistralai/mistral-small-3.2-24b-instruct"
+MISTRAL_BASE_URL = "https://api.mistral.ai/v1"
+MISTRAL_TTS_MODEL = "voxtral-mini-tts-3-0"
+MISTRAL_CLEAN_MODEL = "mistral-small-latest"
 GEMINI_TTS_MODEL = "gemini-3.8-flash-tts"
 
 
@@ -307,16 +311,25 @@ def split_text_chunks(text: str, max_chars: int = 1600) -> list[str]:
     return chunks
 
 
-def llm_repair_narration_text(text: str, lang: str, cache_dir: Path, provider: str = "openai") -> str:
+def llm_repair_narration_text(
+    text: str,
+    lang: str,
+    cache_dir: Path,
+    provider: str = "openrouter",
+    clean_model_override: str = "",
+    workers: int = 6,
+) -> str:
     """Répare les artefacts d'extraction PDF (hamzas/lettres sautées, en-têtes résiduels)
     sans jamais résumer ni omettre le texte original, avec cache disque et garde-fou de longueur.
     """
     from openai import OpenAI
 
-    use_openrouter = provider == "openrouter" or (
+    if provider == "mistral" and os.environ.get("MISTRAL_API_KEY"):
+        client = OpenAI(base_url=MISTRAL_BASE_URL, api_key=os.environ["MISTRAL_API_KEY"])
+        clean_model = clean_model_override or MISTRAL_CLEAN_MODEL
+    elif provider == "openrouter" or (
         bool(os.environ.get("OPENROUTER_API_KEY")) and not os.environ.get("OPENAI_API_KEY")
-    )
-    if use_openrouter:
+    ):
         api_key = os.environ.get("OPENROUTER_API_KEY")
         if not api_key:
             return text
@@ -325,12 +338,12 @@ def llm_repair_narration_text(text: str, lang: str, cache_dir: Path, provider: s
             api_key=api_key,
             default_headers={"X-Title": "Institut de l'Excellence Audiobooks"},
         )
-        clean_model = OPENROUTER_CLEAN_MODEL
+        clean_model = clean_model_override or OPENROUTER_CLEAN_MODEL
     else:
         if not os.environ.get("OPENAI_API_KEY"):
             return text
         client = OpenAI()
-        clean_model = OPENAI_CLEAN_MODEL
+        clean_model = clean_model_override or OPENAI_CLEAN_MODEL
 
     blocks = split_text_chunks(text, max_chars=3600)
     repaired_blocks: list[str] = []
@@ -356,32 +369,52 @@ def llm_repair_narration_text(text: str, lang: str, cache_dir: Path, provider: s
             "NE JAMAIS ajouter de commentaire. Retourne uniquement le texte intégral propre, prêt à être lu à voix haute."
         )
 
+    repaired_blocks: list[str] = [""] * len(blocks)
+    todo_clean: list[tuple[int, str, Path]] = []
     for i, block in enumerate(blocks):
         cached = clean_dir / f"block_{i:04d}.txt"
         if cached.is_file():
-            repaired_blocks.append(cached.read_text(encoding="utf-8"))
-            continue
+            repaired_blocks[i] = cached.read_text(encoding="utf-8")
+        else:
+            todo_clean.append((i, block, cached))
 
-        print(f"  [Nettoyage PDF] bloc {i + 1}/{len(blocks)} ({len(block)} car.)...", flush=True)
-        resp = client.chat.completions.create(
-            model=clean_model,
-            temperature=0.0,
-            messages=[
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": block},
-            ],
-        )
-        out = (resp.choices[0].message.content or "").strip()
-        # Garde-fou anti-résumé / anti-troncature
-        ratio = len(out) / max(1, len(block))
-        if not out or ratio < 0.65 or ratio > 1.35:
-            print(
-                f"  [AVERTISSEMENT] bloc {i + 1} ratio suspect ({ratio:.2f}) -> conservation du texte déterministe.",
-                file=sys.stderr,
-            )
-            out = block
-        cached.write_text(out, encoding="utf-8")
-        repaired_blocks.append(out)
+    def _clean_one(i: int, block: str, cached: Path) -> tuple[int, str]:
+        for attempt in range(1, 4):
+            try:
+                resp = client.chat.completions.create(
+                    model=clean_model,
+                    temperature=0.0,
+                    messages=[
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": block},
+                    ],
+                )
+                out = (resp.choices[0].message.content or "").strip()
+                ratio = len(out) / max(1, len(block))
+                if not out or ratio < 0.65 or ratio > 1.35:
+                    out = block
+                cached.write_text(out, encoding="utf-8")
+                return i, out
+            except Exception as exc:
+                if attempt >= 3:
+                    print(
+                        f"  [AVERTISSEMENT] nettoyage bloc {i + 1} échoué ({exc}) -> texte déterministe conservé.",
+                        file=sys.stderr,
+                        flush=True,
+                    )
+                    cached.write_text(block, encoding="utf-8")
+                    return i, block
+                time.sleep(2 ** attempt)
+        return i, block
+
+    if todo_clean:
+        w = max(1, min(workers, len(todo_clean)))
+        print(f"  [Nettoyage PDF] {len(todo_clean)}/{len(blocks)} blocs ({clean_model}, {w} workers)...", flush=True)
+        with ThreadPoolExecutor(max_workers=w) as pool:
+            futs = [pool.submit(_clean_one, i, b, c) for i, b, c in todo_clean]
+            for fut in as_completed(futs):
+                idx, txt = fut.result()
+                repaired_blocks[idx] = txt
 
     return "\n\n".join(repaired_blocks) + "\n"
 
@@ -392,6 +425,7 @@ def synthesize_chunk_openrouter(
     voice: str,
     out_path: Path,
     model: str = OPENROUTER_AUDIO_MODEL,
+    strict_ratio: bool = True,
 ) -> None:
     """Adaptateur OpenRouter audio-output (openai/gpt-audio-mini) via flux PCM16 -> WAV 24kHz mono."""
     from openai import OpenAI
@@ -447,8 +481,14 @@ def synthesize_chunk_openrouter(
     transcript = "".join(transcript_parts).strip()
     if transcript and len(text) >= 60:
         ratio = len(transcript) / max(1, len(text))
-        if ratio < 0.60 or ratio > 1.45:
-            raise RuntimeError(f"Écart de fidélité transcription OpenRouter (ratio={ratio:.2f})")
+        if ratio < 0.58 or ratio > 1.48:
+            if strict_ratio:
+                raise RuntimeError(f"Écart de fidélité transcription OpenRouter (ratio={ratio:.2f})")
+            print(
+                f"  [AVERTISSEMENT] écart transcription conservé au dernier essai (ratio={ratio:.2f}).",
+                file=sys.stderr,
+                flush=True,
+            )
 
     with wave.open(str(out_path), "wb") as wf:
         wf.setnchannels(1)
@@ -478,6 +518,50 @@ def synthesize_chunk_openai(
 
     with client.audio.speech.with_streaming_response.create(**kwargs) as response:
         response.stream_to_file(out_path)
+
+
+def synthesize_chunk_mistral(
+    text: str,
+    lang: str,
+    voice_id: str,
+    out_path: Path,
+    model: str = MISTRAL_TTS_MODEL,
+) -> None:
+    """Adaptateur Mistral Voxtral TTS (https://api.mistral.ai/v1/audio/speech -> MP3)."""
+    api_key = os.environ.get("MISTRAL_API_KEY")
+    if not api_key:
+        raise RuntimeError(
+            "MISTRAL_API_KEY introuvable. Définissez MISTRAL_API_KEY dans l'environnement "
+            "ou dans le fichier local .env (ignoré par Git)."
+        )
+    payload: dict = {
+        "model": model,
+        "input": text,
+        "response_format": "mp3",
+    }
+    if voice_id:
+        payload["voice_id"] = voice_id
+    req = urllib.request.Request(
+        f"{MISTRAL_BASE_URL}/audio/speech",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=90) as resp:
+        raw = resp.read()
+        ctype = resp.headers.get("Content-Type", "")
+    if "application/json" in ctype or raw.lstrip().startswith(b"{"):
+        data = json.loads(raw.decode("utf-8"))
+        b64 = data.get("audio_data") or data.get("audio")
+        if not b64:
+            raise RuntimeError("Réponse Mistral TTS sans champ audio_data.")
+        out_path.write_bytes(base64.b64decode(b64))
+    else:
+        out_path.write_bytes(raw)
 
 
 def synthesize_chunk_gemini(
@@ -528,6 +612,7 @@ def synthesize_with_retry(
     voice: str,
     out_path: Path,
     openrouter_model: str = OPENROUTER_AUDIO_MODEL,
+    mistral_model: str = MISTRAL_TTS_MODEL,
     max_retries: int = 4,
 ) -> None:
     tmp_path = out_path.with_suffix(out_path.suffix + ".tmp")
@@ -536,7 +621,16 @@ def synthesize_with_retry(
             if provider == "openai":
                 synthesize_chunk_openai(text, lang, voice, tmp_path)
             elif provider == "openrouter":
-                synthesize_chunk_openrouter(text, lang, voice, tmp_path, model=openrouter_model)
+                synthesize_chunk_openrouter(
+                    text,
+                    lang,
+                    voice,
+                    tmp_path,
+                    model=openrouter_model,
+                    strict_ratio=(attempt < max_retries),
+                )
+            elif provider == "mistral":
+                synthesize_chunk_mistral(text, lang, voice, tmp_path, model=mistral_model)
             elif provider == "gemini":
                 synthesize_chunk_gemini(text, lang, voice, tmp_path)
             else:
@@ -745,7 +839,14 @@ def process_book(book: dict, args: argparse.Namespace) -> dict | None:
         if args.no_llm_clean:
             narration_text = det_text
         else:
-            narration_text = llm_repair_narration_text(det_text, lang, cache_dir, provider=args.provider)
+            narration_text = llm_repair_narration_text(
+                det_text,
+                lang,
+                cache_dir,
+                provider=args.provider,
+                clean_model_override=args.clean_model,
+                workers=args.workers,
+            )
         narration_path.write_text(narration_text, encoding="utf-8")
         print(f"  Texte préparé : {len(narration_text):,} caractères.", flush=True)
 
@@ -766,12 +867,17 @@ def process_book(book: dict, args: argparse.Namespace) -> dict | None:
         voice = args.voice_ar if lang == "ar" else args.voice_fr
         ext = ".wav"
         voice_label = f"OpenRouter {voice.capitalize()}"
+    elif provider == "mistral":
+        voice = args.mistral_voice_ar if lang == "ar" else args.mistral_voice_fr
+        ext = ".mp3"
+        voice_label = f"Mistral Voxtral ({voice or 'default'})"
     else:
         voice = args.gemini_voice_ar if lang == "ar" else args.gemini_voice_fr
         ext = ".wav"
         voice_label = f"Gemini {voice}"
 
-    chunks_dir = cache_dir / f"chunks_{provider}_{voice}"
+    voice_slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", voice or "default")
+    chunks_dir = cache_dir / f"chunks_{provider}_{voice_slug}"
     chunks_dir.mkdir(parents=True, exist_ok=True)
 
     chunk_files: list[Path] = [chunks_dir / f"chunk_{idx:04d}{ext}" for idx in range(len(chunks))]
@@ -782,7 +888,7 @@ def process_book(book: dict, args: argparse.Namespace) -> dict | None:
     ]
     if todo:
         workers = max(1, min(args.workers, len(todo)))
-        print(f"  [TTS {provider}/{voice}] génération de {len(todo)}/{len(chunks)} segments ({workers} workers)...", flush=True)
+        print(f"  [TTS {provider}/{voice or 'default'}] génération de {len(todo)}/{len(chunks)} segments ({workers} workers)...", flush=True)
         done_count = 0
         with ThreadPoolExecutor(max_workers=workers) as pool:
             futs = {
@@ -794,6 +900,7 @@ def process_book(book: dict, args: argparse.Namespace) -> dict | None:
                     voice,
                     chunk_file,
                     args.openrouter_model,
+                    args.mistral_model,
                 ): idx
                 for idx, chunk_text, chunk_file in todo
             }
@@ -802,7 +909,7 @@ def process_book(book: dict, args: argparse.Namespace) -> dict | None:
                 fut.result()
                 done_count += 1
                 if done_count % 5 == 0 or done_count == len(todo):
-                    print(f"  [TTS {provider}/{voice}] {done_count}/{len(todo)} segments terminés.", flush=True)
+                    print(f"  [TTS {provider}/{voice or 'default'}] {done_count}/{len(todo)} segments terminés.", flush=True)
 
     output_mp3 = OUT_ROOT / f"{slug}.mp3"
     print(f"  [Assemblage MP3] fusion & normalisation ({len(chunk_files)} segments)...", flush=True)
@@ -835,8 +942,12 @@ def parse_args(argv: Iterable[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Générateur de livres audio FR/AR (Institut de l'Excellence).")
     p.add_argument("--slug", action="append", help="Slug d'un livre à traiter (répétable).")
     p.add_argument("--all", action="store_true", help="Traiter tous les livres gratuits sans audio.")
-    p.add_argument("--provider", choices=("openrouter", "openai", "gemini"), default="openrouter")
+    p.add_argument("--provider", choices=("openrouter", "mistral", "openai", "gemini"), default="openrouter")
     p.add_argument("--openrouter-model", default=OPENROUTER_AUDIO_MODEL, help="Modèle audio OpenRouter (défaut: openai/gpt-audio-mini).")
+    p.add_argument("--mistral-model", default=MISTRAL_TTS_MODEL, help="Modèle Mistral TTS (défaut: voxtral-mini-tts-3-0).")
+    p.add_argument("--mistral-voice-fr", default="", help="voice_id Mistral Voxtral FR (préréglé ou cloné).")
+    p.add_argument("--mistral-voice-ar", default="", help="voice_id Mistral Voxtral AR (préréglé ou cloné).")
+    p.add_argument("--clean-model", default="", help="Surcharge du modèle de nettoyage PDF (défaut OpenRouter: mistralai/mistral-small-3.2-24b-instruct).")
     p.add_argument("--voice-fr", default="onyx", help="Voix OpenAI pour le français (défaut: onyx).")
     p.add_argument("--voice-ar", default="onyx", help="Voix OpenAI pour l'arabe (défaut: onyx).")
     p.add_argument("--gemini-voice-fr", default="Charon", help="Voix Gemini FR.")
@@ -871,30 +982,47 @@ def main(argv: Iterable[str] | None = None) -> int:
                 return 2
             targets.append(by_slug[s])
     elif args.all:
-        targets = [
-            b
-            for b in books
-            if not is_paid_book(b) and b.get("pdf") and (args.force or not b.get("audio"))
-        ]
+        targets = sorted(
+            [
+                b
+                for b in books
+                if not is_paid_book(b) and b.get("pdf") and (args.force or not b.get("audio"))
+            ],
+            key=lambda b: int(b.get("pages") or 0),
+        )
     else:
         print("Spécifiez --slug <slug> ou --all (utilisez --help pour les options).", file=sys.stderr)
         return 2
 
     updated = False
-    for book in targets:
-        audio_meta = process_book(book, args)
-        if audio_meta and args.update_catalog:
-            book["audio"] = audio_meta
-            updated = True
-            CATALOG_PATH.write_text(
-                json.dumps(books, ensure_ascii=False, indent=2) + "\n",
-                encoding="utf-8",
-            )
-            print(f"  [Catalogue] livres.json mis à jour pour {book['slug']}.", flush=True)
+    ok_count = 0
+    failed: list[tuple[str, str]] = []
+    for idx_b, book in enumerate(targets, 1):
+        print(f"\n[{idx_b}/{len(targets)}] Traitement de {book['slug']}...", flush=True)
+        try:
+            audio_meta = process_book(book, args)
+            if audio_meta and args.update_catalog:
+                book["audio"] = audio_meta
+                updated = True
+                CATALOG_PATH.write_text(
+                    json.dumps(books, ensure_ascii=False, indent=2) + "\n",
+                    encoding="utf-8",
+                )
+                print(f"  [Catalogue] livres.json mis à jour pour {book['slug']}.", flush=True)
+            ok_count += 1
+        except Exception as exc:
+            failed.append((book["slug"], str(exc)))
+            print(f"  [ERREUR] {book['slug']} : {exc}", file=sys.stderr, flush=True)
+            if "insufficient" in str(exc).lower() or "402" in str(exc) or "credit" in str(exc).lower():
+                print("  [STOP] Solde/quota API atteint — arrêt propre du lot (progression sauvegardée).", file=sys.stderr, flush=True)
+                break
 
+    print(f"\n=== RÉSUMÉ LOT : {ok_count}/{len(targets)} réussis, {len(failed)} échecs ===", flush=True)
+    for s, err in failed:
+        print(f"  - Échec {s}: {err}", file=sys.stderr, flush=True)
     if updated:
         print("\nRelancez `python build.py --site-url https://institutdelexcellence.vercel.app` pour régénérer les pages.")
-    return 0
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

@@ -80,7 +80,15 @@
     "date": "Novembre 2026",
     "pdf": "pdfs/le-conseil-en-islam-edition-enrichie-nouveau-lien.pdf",
     "auteur": "Salah Eddine Abou Soulaymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/le-conseil-en-islam-edition-enrichie-nouveau-lien.mp3",
+      "duree_sec": 2033,
+      "duree": "34 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 15.51
+    }
   },
   {
     "slug": "les-jardins-du-paradis-institut-de-l-excellence-edition-publiee",
@@ -689,7 +697,15 @@
     "date": "Novembre 2026",
     "pdf": "pdfs/al-murafiq-al-salih-fi-rihlat-al-umra.pdf",
     "auteur": "Salah Eddine Ahmed Abou Soulaymane",
-    "langue": "العربية"
+    "langue": "العربية",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/al-murafiq-al-salih-fi-rihlat-al-umra.mp3",
+      "duree_sec": 1629,
+      "duree": "27 دقيقة",
+      "langue": "ar-SA",
+      "voix": "OpenRouter Onyx",
+      "taille_mo": 12.43
+    }
   },
   {
     "slug": "les-100-bienfaits-du-rappel-d-allah",

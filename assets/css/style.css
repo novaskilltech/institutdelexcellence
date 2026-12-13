@@ -55,3 +55,33 @@
 .book-yt-label{font-size:.84rem;font-weight:800;letter-spacing:.04em;color:#f5e5bd;background:rgba(8,28,23,.82);padding:7px 14px;border-radius:999px;border:1px solid rgba(212,175,98,.45)}
 .book-yt-stage iframe{width:100%;height:100%;border:0;display:block}
 @media(max-width:860px){.book-video-box{grid-template-columns:1fr;padding:28px 22px;gap:28px;margin-top:44px}.book-yt-stage.short{max-width:320px}}
+/* Lecteur Livre Audio (podcast, 0 cookie, LTR & RTL) */
+.btn-audio-hero{border-color:var(--gold);background:#fffaf0;color:var(--ink)}.btn-audio-hero:hover{background:#f7ebd1;border-color:#9d7845}.audio-dot{display:inline-grid;place-items:center;font-size:.95rem;line-height:1}
+.book-audio-box{margin-top:52px;padding:34px 36px;border-radius:18px;background:radial-gradient(circle at 90% 15%,rgba(212,175,98,.18),transparent 46%),linear-gradient(145deg,#103028 0%,#184237 62%,#11332a 100%);color:#faf8f2;border:1px solid rgba(212,175,98,.42);box-shadow:var(--shadow)}
+.book-audio-head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap;margin-bottom:24px}
+.book-audio-head .eyebrow{color:#e2bf7d}
+.book-audio-head h2{font-size:clamp(1.45rem,2.3vw,2.05rem);margin:8px 0 10px;color:#faf8f2;line-height:1.25}
+.book-audio-lead{color:#cad8d1;font-size:.91rem;line-height:1.7;margin:0;max-width:650px}
+.book-audio-pills{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.book-audio-pills>span{background:rgba(255,255,255,.07);border:1px solid rgba(226,191,125,.28);color:#dfebe5;padding:7px 12px;border-radius:999px;font-size:.77rem;font-weight:600;white-space:nowrap}
+.book-audio-pills strong{color:#f3d999}
+.audio-controls-bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:rgba(7,24,19,.52);border:1px solid rgba(226,191,125,.26);border-radius:14px;padding:14px 18px}
+.audio-primary-btns,.audio-extra-btns{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.audio-play-btn{width:52px;height:52px;border-radius:50%;border:0;background:#d4af62;color:#0b241e;display:grid;place-items:center;box-shadow:0 8px 20px rgba(0,0,0,.32),0 0 0 4px rgba(212,175,98,.22);transition:transform .2s,background .2s}
+.audio-play-btn:hover{transform:scale(1.06);background:#e5c37b}
+.audio-play-btn[aria-pressed=true]{background:#faf8f2;color:var(--ink)}
+.audio-play-btn svg[hidden]{display:none}
+.audio-skip-btn,.audio-speed-btn{height:38px;padding:0 12px;border-radius:8px;border:1px solid rgba(230,236,232,.26);background:rgba(255,255,255,.06);color:#faf8f2;font-size:.8rem;font-weight:800;transition:background .2s,border-color .2s}
+.audio-skip-btn:hover,.audio-speed-btn:hover{background:rgba(212,175,98,.2);border-color:#e2bf7d}
+.audio-timeline{flex:1;min-width:200px;display:flex;align-items:center;gap:12px}
+.audio-time{font-variant-numeric:tabular-nums;font-size:.79rem;font-weight:700;color:#e5ece8;min-width:44px;text-align:center}
+.audio-seek{-webkit-appearance:none;appearance:none;flex:1;height:6px;border-radius:999px;background:rgba(255,255,255,.2);cursor:pointer;accent-color:#d4af62}
+.audio-seek::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:#e2bf7d;border:2px solid #0b241e;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.audio-seek::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#e2bf7d;border:2px solid #0b241e;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.audio-dl-link{font-size:.79rem;font-weight:700;color:#f3d999;padding:8px 12px;border-radius:8px;border:1px solid rgba(226,191,125,.35);white-space:nowrap;transition:background .2s}
+.audio-dl-link:hover{background:rgba(212,175,98,.18)}
+.audio-footer-row{margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:.78rem;color:#b5cac0}
+.audio-resume-pill{display:inline-flex;align-items:center;gap:10px;background:rgba(212,175,98,.16);border:1px solid rgba(212,175,98,.4);color:#f5e5bd;padding:5px 12px;border-radius:999px;font-weight:600}
+.audio-resume-pill[hidden]{display:none}
+.audio-reset-btn{border:0;background:transparent;color:#fff;text-decoration:underline;font-size:.76rem;font-weight:700;padding:0}
+@media(max-width:740px){.book-audio-box{padding:24px 18px;margin-top:36px}.audio-controls-bar{padding:14px;gap:12px}.audio-timeline{width:100%;flex-basis:100%;order:3}.audio-extra-btns{margin-inline-start:auto}}

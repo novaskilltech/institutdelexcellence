@@ -19,3 +19,6 @@ Thumbs.db
 nouveaux-livres/brouillons/
 nouveaux-livres/logs/
 nouveaux-livres/.lock
+# Génération audio locale (les MP3 publiés sont hébergés sur GitHub Releases, hors Git)
+.audio-cache/
+audio-out/

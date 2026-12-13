@@ -90,4 +90,184 @@
       loadYt(btn.tagName==='A');
     }));
   }
+  const audioBox=document.querySelector('[data-audio-player]');
+  if(audioBox){
+    const el=audioBox.querySelector('[data-audio-el]');
+    const toggleBtn=audioBox.querySelector('[data-audio-toggle]');
+    const icoPlay=toggleBtn?.querySelector('.ico-play');
+    const icoPause=toggleBtn?.querySelector('.ico-pause');
+    const seek=audioBox.querySelector('[data-audio-seek]');
+    const curOut=audioBox.querySelector('[data-audio-current]');
+    const totOut=audioBox.querySelector('[data-audio-total]');
+    const speedBtn=audioBox.querySelector('[data-audio-speed]');
+    const statusOut=audioBox.querySelector('[data-audio-status]');
+    const resumePill=audioBox.querySelector('[data-audio-resume]');
+    const resumeTxt=audioBox.querySelector('[data-audio-resume-text]');
+    const resetBtn=audioBox.querySelector('[data-audio-reset]');
+    const aStat=audioBox.querySelector('[data-audio-counter]');
+    const aOut=aStat?.querySelector('[data-audio-count]');
+    const aNs=aStat?.dataset.audioNs||'institut-excellence-v1';
+    const slug=audioBox.dataset.audioSlug||'';
+    const src=audioBox.dataset.audioSrc||'';
+    const lang=audioBox.dataset.audioLang||document.documentElement.lang||'fr';
+    const isAr=lang==='ar';
+    const aKey=safeKey('aud-'+slug);
+    const posKey='ie_audio_pos_'+slug;
+    const rateKey='ie_audio_rate';
+    const rates=[1,1.25,1.5,2,0.75];
+    let loaded=false,counted=false,seeking=false,lastSave=0;
+    let savedPos=Number(localStorage.getItem(posKey)||0);
+    if(!Number.isFinite(savedPos)||savedPos<10)savedPos=0;
+    let rate=Number(localStorage.getItem(rateKey)||1);
+    if(!rates.includes(rate))rate=1;
+    const fmtClock=sec=>{
+      const s=Math.max(0,Math.floor(sec||0));
+      const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),r=s%60;
+      const p=n=>String(n).padStart(2,'0');
+      return h?`${h}:${p(m)}:${p(r)}`:`${p(m)}:${p(r)}`;
+    };
+    const setStatus=t=>{if(statusOut)statusOut.textContent=t;};
+    const syncRate=()=>{
+      if(el)el.playbackRate=rate;
+      if(speedBtn)speedBtn.textContent=`${rate}×`;
+    };
+    syncRate();
+    if(aOut&&slug)readCount(aNs,aKey).then(v=>{if(v!==null)aOut.textContent=fmt(v);});
+    if(savedPos>=10&&resumePill&&resumeTxt){
+      resumeTxt.textContent=isAr?`متابعة من ${fmtClock(savedPos)}`:`Reprise à ${fmtClock(savedPos)}`;
+      resumePill.hidden=false;
+      if(curOut)curOut.textContent=fmtClock(savedPos);
+    }
+    const updatePlayUi=playing=>{
+      if(!toggleBtn)return;
+      toggleBtn.setAttribute('aria-pressed',String(playing));
+      toggleBtn.setAttribute('aria-label',playing?(isAr?'إيقاف مؤقت':'Mettre en pause'):(isAr?'تشغيل الكتاب الصوتي':'Lancer la lecture audio'));
+      if(icoPlay)icoPlay.hidden=playing;
+      if(icoPause)icoPause.hidden=!playing;
+    };
+    const setupMediaSession=()=>{
+      if(!('mediaSession' in navigator))return;
+      try{
+        navigator.mediaSession.metadata=new MediaMetadata({
+          title:audioBox.dataset.audioTitle||document.title,
+          artist:audioBox.dataset.audioAuthor||'Institut de l’Excellence',
+          album:isAr?'معهد التميّز للنشر':'Institut de l’Excellence',
+          artwork:audioBox.dataset.audioCover?[{src:new URL(audioBox.dataset.audioCover,location.href).href}]:[]
+        });
+        navigator.mediaSession.setActionHandler('play',()=>startPlay());
+        navigator.mediaSession.setActionHandler('pause',()=>el.pause());
+        navigator.mediaSession.setActionHandler('seekbackward',()=>{if(el.duration)el.currentTime=Math.max(0,el.currentTime-15);});
+        navigator.mediaSession.setActionHandler('seekforward',()=>{if(el.duration)el.currentTime=Math.min(el.duration,el.currentTime+15);});
+        navigator.mediaSession.setActionHandler('seekto',d=>{if(d.seekTime!=null&&el.duration)el.currentTime=d.seekTime;});
+      }catch{}
+    };
+    const ensureLoaded=()=>{
+      if(loaded||!el||!src)return;
+      loaded=true;
+      el.src=src;
+      el.playbackRate=rate;
+      setStatus(isAr?'جاري تحميل الصوت…':'Chargement de l’audio…');
+      el.load();
+    };
+    const startPlay=()=>{
+      if(!el||!src)return;
+      ensureLoaded();
+      el.play().then(()=>{
+        setupMediaSession();
+        if(!counted&&slug){
+          counted=true;
+          hitCount(aNs,aKey).then(v=>{if(v!==null&&aOut)aOut.textContent=fmt(v);});
+        }
+      }).catch(()=>{
+        updatePlayUi(false);
+        setStatus(isAr?'تعذّر تشغيل الملف الصوتي حاليًا.':'Lecture audio indisponible pour le moment.');
+      });
+    };
+    toggleBtn?.addEventListener('click',()=>{
+      if(!el)return;
+      if(el.paused)startPlay();else el.pause();
+    });
+    audioBox.querySelectorAll('[data-audio-skip]').forEach(btn=>btn.addEventListener('click',()=>{
+      if(!el)return;
+      ensureLoaded();
+      const delta=Number(btn.dataset.audioSkip||0);
+      const dur=Number.isFinite(el.duration)?el.duration:Number(audioBox.dataset.audioDuration||0);
+      const next=Math.max(0,dur?Math.min(dur,(el.currentTime||savedPos)+delta):(el.currentTime||savedPos)+delta);
+      el.currentTime=next;
+      if(curOut)curOut.textContent=fmtClock(next);
+    }));
+    speedBtn?.addEventListener('click',()=>{
+      const nextIdx=(rates.indexOf(rate)+1)%rates.length;
+      rate=rates[nextIdx];
+      localStorage.setItem(rateKey,String(rate));
+      syncRate();
+    });
+    seek?.addEventListener('input',()=>{
+      seeking=true;
+      const dur=Number.isFinite(el?.duration)&&el.duration>0?el.duration:Number(audioBox.dataset.audioDuration||0);
+      if(dur&&curOut)curOut.textContent=fmtClock((Number(seek.value)/1000)*dur);
+    });
+    seek?.addEventListener('change',()=>{
+      seeking=false;
+      if(!el)return;
+      ensureLoaded();
+      const dur=Number.isFinite(el.duration)&&el.duration>0?el.duration:Number(audioBox.dataset.audioDuration||0);
+      if(dur)el.currentTime=(Number(seek.value)/1000)*dur;
+    });
+    resetBtn?.addEventListener('click',()=>{
+      savedPos=0;
+      localStorage.removeItem(posKey);
+      if(resumePill)resumePill.hidden=true;
+      if(el&&loaded)el.currentTime=0;
+      if(curOut)curOut.textContent='00:00';
+      if(seek)seek.value='0';
+    });
+    el?.addEventListener('loadedmetadata',()=>{
+      if(totOut&&Number.isFinite(el.duration))totOut.textContent=fmtClock(el.duration);
+      el.playbackRate=rate;
+      if(savedPos>=10&&Number.isFinite(el.duration)&&savedPos<el.duration-15){
+        el.currentTime=savedPos;
+      }
+    });
+    el?.addEventListener('play',()=>{
+      updatePlayUi(true);
+      setStatus(isAr?'قيد التشغيل…':'Lecture en cours…');
+    });
+    el?.addEventListener('pause',()=>{
+      updatePlayUi(false);
+      if(el.currentTime>0&&!el.ended){
+        localStorage.setItem(posKey,String(Math.floor(el.currentTime)));
+        setStatus(isAr?`متوقف مؤقتًا عند ${fmtClock(el.currentTime)}`:`En pause à ${fmtClock(el.currentTime)}`);
+      }
+    });
+    el?.addEventListener('timeupdate',()=>{
+      if(!Number.isFinite(el.duration)||el.duration<=0)return;
+      if(!seeking){
+        if(curOut)curOut.textContent=fmtClock(el.currentTime);
+        if(seek)seek.value=String(Math.round((el.currentTime/el.duration)*1000));
+      }
+      const now=Date.now();
+      if(now-lastSave>3000&&el.currentTime>=10){
+        lastSave=now;
+        localStorage.setItem(posKey,String(Math.floor(el.currentTime)));
+      }
+    });
+    el?.addEventListener('ended',()=>{
+      updatePlayUi(false);
+      localStorage.removeItem(posKey);
+      if(resumePill)resumePill.hidden=true;
+      setStatus(isAr?'اكتملت قراءة الكتاب.':'Lecture terminée.');
+    });
+    el?.addEventListener('error',()=>{
+      updatePlayUi(false);
+      const msg=isAr?'تعذّر تحميل الملف الصوتي. حاول مجددًا لاحقًا.':'Impossible de charger le fichier audio. Réessayez plus tard.';
+      setStatus(msg);
+      notify(msg);
+    });
+    document.querySelectorAll('[data-audio-jump]').forEach(btn=>btn.addEventListener('click',e=>{
+      e.preventDefault();
+      audioBox.scrollIntoView({behavior:'smooth',block:'center'});
+      startPlay();
+    }));
+  }
 })();

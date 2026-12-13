@@ -169,6 +169,91 @@ def format_excerpt(text):
 def is_paid(b):
     return b.get('categorie_id')=='payants' or bool(b.get('payant')) or bool(b.get('prix'))
 
+def safe_audio_meta(b,prefix=''):
+    a=b.get('audio')
+    if not isinstance(a,dict):return None
+    url=str(a.get('url') or '').strip()
+    if not url:return None
+    if url.startswith('https://'):
+        resolved=url
+    elif re.fullmatch(r'[A-Za-z0-9_./-]+\.(?:mp3|m4a|ogg|opus|wav)',url) and '..' not in url:
+        resolved=prefix+url.lstrip('/')
+    else:
+        return None
+    duree_sec=int(a.get('duree_sec') or 0)
+    return {
+        'url':resolved,
+        'raw_url':url,
+        'duree':str(a.get('duree') or '').strip(),
+        'duree_sec':duree_sec,
+        'langue':str(a.get('langue') or '').strip(),
+        'voix':str(a.get('voix') or '').strip(),
+        'taille_mo':a.get('taille_mo'),
+    }
+
+def iso_duration(seconds):
+    s=max(0,int(seconds or 0))
+    if not s:return ''
+    h_part,rem=divmod(s,3600)
+    m_part,s_part=divmod(rem,60)
+    out='PT'
+    if h_part:out+=f'{h_part}H'
+    if m_part:out+=f'{m_part}M'
+    if s_part or out=='PT':out+=f'{s_part}S'
+    return out
+
+def format_clock(seconds):
+    s=max(0,int(seconds or 0))
+    if not s:return '00:00'
+    h_part,rem=divmod(s,3600)
+    m_part,s_part=divmod(rem,60)
+    return f'{h_part}:{m_part:02d}:{s_part:02d}' if h_part else f'{m_part:02d}:{s_part:02d}'
+
+def audio_section_html(b,slug,prefix,ar,audio):
+    if not audio:return ''
+    src=h(audio['url'])
+    cover_abs=h(prefix+b['cover'])
+    title_h=h(b['titre'])
+    author_h=h(b.get('auteur') or ('معهد التميّز للنشر' if ar else 'Institut de l’Excellence'))
+    dur_sec=audio['duree_sec']
+    dur_clock=format_clock(dur_sec) if dur_sec else '—'
+    size_txt=f"{audio['taille_mo']} Mo" if audio.get('taille_mo') else ''
+    if ar:
+        eyebrow='كتاب صوتي · قراءة باللغة العربية'
+        heading=f'استمع إلى « {title_h} »'
+        lead='قراءة صوتية كاملة باللغة العربية الفصحى، متاحة مباشرة في المتصفح مع حفظ موضع الاستماع تلقائيًا على جهازك (بدون ملفات تعريف ارتباط).'
+        pills=[]
+        if audio['duree']:pills.append(f"<span>المدة : <strong>{h(audio['duree'])}</strong></span>")
+        if size_txt:pills.append(f"<span>MP3 · {h(size_txt.replace('Mo','م.ب'))}</span>")
+        pills.append(f'<span data-audio-counter="{h(slug)}" data-audio-ns="institut-excellence-v1"><strong data-audio-count>—</strong> استماع</span>')
+        play_lbl='تشغيل الكتاب الصوتي'
+        back_lbl='تراجع 15 ثانية'
+        fwd_lbl='تقدم 15 ثانية'
+        speed_lbl='سرعة القراءة'
+        dl_lbl='↓ تحميل MP3'
+        reset_lbl='من البداية'
+        status_ready='اضغط للتشغيل — يتم تحميل الصوت عند النقر فقط'
+        seek_lbl='شريط التقدم الصوتي'
+    else:
+        eyebrow='Livre audio · Voix française'
+        heading=f'Écouter « {title_h} »'
+        lead='Lecture intégrale en français avec voix naturelle. Votre progression est mémorisée automatiquement sur cet appareil (chargement au clic, 0 cookie).'
+        pills=[]
+        if audio['duree']:pills.append(f"<span>Durée : <strong>{h(audio['duree'])}</strong></span>")
+        if size_txt:pills.append(f"<span>MP3 · {h(size_txt)}</span>")
+        pills.append(f'<span data-audio-counter="{h(slug)}" data-audio-ns="institut-excellence-v1"><strong data-audio-count>—</strong> écoutes</span>')
+        play_lbl='Lancer la lecture audio'
+        back_lbl='Reculer de 15 secondes'
+        fwd_lbl='Avancer de 15 secondes'
+        speed_lbl='Vitesse de lecture'
+        dl_lbl='↓ Télécharger le MP3'
+        reset_lbl='Recommencer'
+        status_ready='Cliquez sur lecture — le fichier audio ne se charge qu’à la demande'
+        seek_lbl='Progression de la lecture audio'
+    pills_html=''.join(pills)
+    play_svg='<svg class="ico-play" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.53.85l11.02-6.86a1 1 0 0 0 0-1.7L9.53 4.29A1 1 0 0 0 8 5.14Z"/></svg><svg class="ico-pause" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><rect x="6" y="4" width="4.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.5"/></svg>'
+    return f'''<div class="book-audio-box" id="ecouter-livre" data-audio-player data-audio-slug="{h(slug)}" data-audio-src="{src}" data-audio-title="{title_h}" data-audio-author="{author_h}" data-audio-cover="{cover_abs}" data-audio-duration="{dur_sec}" data-audio-lang="{'ar' if ar else 'fr'}"><div class="book-audio-head"><div><span class="eyebrow">{eyebrow}</span><h2 class="serif">{heading}</h2><p class="book-audio-lead">{lead}</p></div><div class="book-audio-pills">{pills_html}</div></div><div class="audio-controls-bar"><div class="audio-primary-btns"><button type="button" class="audio-play-btn" data-audio-toggle aria-label="{h(play_lbl)}" aria-pressed="false">{play_svg}</button><button type="button" class="audio-skip-btn" dir="ltr" data-audio-skip="-15" aria-label="{h(back_lbl)}">−15s</button><button type="button" class="audio-skip-btn" dir="ltr" data-audio-skip="15" aria-label="{h(fwd_lbl)}">+15s</button></div><div class="audio-timeline" dir="ltr"><span class="audio-time" data-audio-current>00:00</span><input type="range" class="audio-seek" data-audio-seek min="0" max="1000" value="0" step="1" aria-label="{h(seek_lbl)}"><span class="audio-time" data-audio-total>{dur_clock}</span></div><div class="audio-extra-btns"><button type="button" class="audio-speed-btn" dir="ltr" data-audio-speed aria-label="{h(speed_lbl)}">1×</button><a class="audio-dl-link" href="{src}" download="{h(slug)}.mp3" rel="noopener">{dl_lbl}</a></div></div><div class="audio-footer-row"><span class="audio-status" data-audio-status role="status" aria-live="polite">{status_ready}</span><span class="audio-resume-pill" data-audio-resume hidden><span data-audio-resume-text></span> <button type="button" class="audio-reset-btn" data-audio-reset>{reset_lbl}</button></span></div><audio preload="none" data-audio-el></audio><noscript><audio controls preload="none" src="{src}" style="width:100%;margin-top:12px"></audio></noscript></div>'''
+
 def extract_yt_info(url):
     u=str(url or '').strip()
     if not u:return '',''
@@ -180,21 +265,23 @@ def extract_yt_info(url):
 def card(b):
     ar=is_arabic_book(b)
     has_vid=bool(b.get('lien_youtube'))
+    has_audio=bool(safe_audio_meta(b))
     if ar:
         badge=b.get('prix') or 'مدفوع' if is_paid(b) else 'مجاني'
         dir_attr=' dir="rtl" lang="ar"'
         aria_lbl=f"استعراض {b['titre']}"
         alt_txt=f"غلاف كتاب {b['titre']}"
-        pages_txt=f"{b['pages']} صفحة · PDF"+(' · ▶ فيديو' if has_vid else '')
+        pages_txt=f"{b['pages']} صفحة · PDF"+(' · 🎧 صوتي' if has_audio else '')+(' · ▶ فيديو' if has_vid else '')
         more_txt='استعراض <span class="arrow" aria-hidden="true">←</span>'
     else:
         badge=b.get('prix') or 'Payant' if is_paid(b) else 'Gratuit'
         dir_attr=''
         aria_lbl=f"Découvrir {b['titre']}"
         alt_txt=f"Couverture du livre {b['titre']}"
-        pages_txt=f"{b['pages']} pages · PDF"+(' · ▶ Vidéo' if has_vid else '')
+        pages_txt=f"{b['pages']} pages · PDF"+(' · 🎧 Audio' if has_audio else '')+(' · ▶ Vidéo' if has_vid else '')
         more_txt='Découvrir <span class="arrow" aria-hidden="true">→</span>'
-    return f'''<article class="book-card" data-book data-category="{h(b['categorie_id'])}" data-search="{h(' '.join([b['titre'],b['accroche'],b['description'],b['collection'],b['categorie'],b.get('auteur','')]))}"><a href="livres/{h(b['slug'])}/" class="book-media" aria-label="{h(aria_lbl)}"><img class="book-cover" src="{h(b['cover'])}" alt="{h(alt_txt)}" loading="lazy"><span class="free-pill">{h(badge)}</span></a><div class="book-body"{dir_attr}><span class="book-collection">{h(b['collection'])}</span><h3 class="book-title"><a href="livres/{h(b['slug'])}/">{h(b['titre'])}</a></h3><p class="book-excerpt">{h(format_excerpt(b['accroche']))}</p><div class="book-bottom"><span>{pages_txt}</span><a class="link-arrow" href="livres/{h(b['slug'])}/">{more_txt}</a></div></div></article>'''
+    audio_kw=' audio livre audio ecoute صوتي استماع' if has_audio else ''
+    return f'''<article class="book-card" data-book data-category="{h(b['categorie_id'])}" data-search="{h(' '.join([b['titre'],b['accroche'],b['description'],b['collection'],b['categorie'],b.get('auteur','')])+audio_kw)}"><a href="livres/{h(b['slug'])}/" class="book-media" aria-label="{h(aria_lbl)}"><img class="book-cover" src="{h(b['cover'])}" alt="{h(alt_txt)}" loading="lazy"><span class="free-pill">{h(badge)}</span></a><div class="book-body"{dir_attr}><span class="book-collection">{h(b['collection'])}</span><h3 class="book-title"><a href="livres/{h(b['slug'])}/">{h(b['titre'])}</a></h3><p class="book-excerpt">{h(format_excerpt(b['accroche']))}</p><div class="book-bottom"><span>{pages_txt}</span><a class="link-arrow" href="livres/{h(b['slug'])}/">{more_txt}</a></div></div></article>'''
 
 categories=[('tout','Tous les livres'),('histoires','Histoire & biographies'),('priere','Prière & spiritualité'),('education','Éducation'),('coran','Sciences du Coran'),('fiqh','Jurisprudence'),('payants','Livres payants')]
 filters=''.join(f'<button type="button" class="filter-btn" data-filter="{h(key)}" aria-pressed="{str(i==0).lower()}">{h(label)}</button>' for i,(key,label) in enumerate(categories))
@@ -237,48 +324,56 @@ for b in books:
     paid=is_paid(b)
     yt_url=(b.get('lien_youtube') or '').strip()
     yt_id,yt_fmt=extract_yt_info(yt_url)
+    audio=safe_audio_meta(b,prefix)
+    audio_section=audio_section_html(b,slug,prefix,ar,audio)
     if ar:
+        audio_btn='<a class="btn btn-audio-hero" href="#ecouter-livre" data-audio-jump><span class="audio-dot" aria-hidden="true">🎧</span> استمع للكتاب</a>' if audio else ''
         yt_btn=(f'<a class="btn btn-outline" href="#apercu-video" data-yt-jump>▶ عرض الفيديو</a>' if yt_id else (f'<a class="btn btn-outline" href="{h(yt_url)}" target="_blank" rel="noopener">▶ عرض الفيديو ↗</a>' if yt_url else ''))
         yt_section=(f'<div class="book-video-box" id="apercu-video"><div class="book-video-info"><span class="eyebrow">عرض مرئي للكتاب</span><h2>شاهد تقديم الكتاب بالفيديو</h2><p>مقطع تعريفي سريع يستعرض فكرة الكتاب وأهم محاوره. لا يتم تحميل مشغل يوتيوب إلا عند النقر حفاظًا على خصوصيتك.</p><a class="btn btn-outline" href="{h(yt_url)}" target="_blank" rel="noopener">فتح على يوتيوب <span aria-hidden="true">↗</span></a></div><div class="book-yt-stage {yt_fmt}" data-yt-stage data-yt-id="{h(yt_id)}" data-yt-title="{h(b["titre"])}"><button type="button" class="book-yt-facade" data-yt-trigger aria-label="تشغيل الفيديو التعريفي"><img src="{prefix}{h(b["cover"])}" alt="" loading="lazy"><span class="book-yt-overlay"><span class="video-play-circle" aria-hidden="true">▶</span><span>تشغيل الفيديو</span></span></button></div></div>' if yt_id else '')
         price_meta=f"<span><strong>{h(b.get('prix') or 'مدفوع')}</strong> · إصدار مدفوع</span>" if paid else '<span><strong>مجاني</strong> · وصول مفتوح</span>'
         if paid:
             buy_btn=f'<a class="btn btn-primary" href="{h(b["lien_achat"])}" target="_blank" rel="noopener">اطلب / اشترِ <span aria-hidden="true">↗</span></a>' if b.get('lien_achat') else '<span class="btn btn-primary" aria-disabled="true">إصدار مدفوع</span>'
             sample_btn=f'<a class="btn btn-outline" href="{prefix}{h(b["extrait_pdf"])}" target="_blank" rel="noopener">اقرأ مقتطفًا</a>' if b.get('extrait_pdf') else ''
-            action_btns=f'{buy_btn}{sample_btn}{yt_btn}'
+            action_btns=f'{buy_btn}{sample_btn}{audio_btn}{yt_btn}'
             note_txt='إصدار مدفوع محمي بحقوق النشر.'
             dl_meta=''
         else:
             amazon_url=b.get('lien_amazon') or b.get('lien_achat') or ''
             amazon_btn=f'<a class="btn btn-outline" href="{h(amazon_url)}" target="_blank" rel="noopener">طلب النسخة الورقية (أمازون) <span aria-hidden="true">↗</span></a>' if amazon_url else ''
-            action_btns=f'<a class="btn btn-primary" href="{prefix}{h(b["pdf"])}" target="_blank" rel="noopener" data-dl-trigger="{h(slug)}">اقرأ مجانًا <span aria-hidden="true">↗</span></a><a class="btn btn-outline" href="{prefix}{h(b["pdf"])}" download="{h(slug)}.pdf" data-dl-trigger="{h(slug)}">↓ تحميل PDF</a>{amazon_btn}{yt_btn}'
+            action_btns=f'<a class="btn btn-primary" href="{prefix}{h(b["pdf"])}" target="_blank" rel="noopener" data-dl-trigger="{h(slug)}">اقرأ مجانًا <span aria-hidden="true">↗</span></a>{audio_btn}<a class="btn btn-outline" href="{prefix}{h(b["pdf"])}" download="{h(slug)}.pdf" data-dl-trigger="{h(slug)}">↓ تحميل PDF</a>{amazon_btn}{yt_btn}'
             note_txt='لا يتطلب تسجيلًا ولا دفعًا. العمل محمي بحقوق النشر.'
             dl_meta=f'<span data-dl-counter="{h(slug)}" data-dl-ns="institut-excellence-v1"><strong data-dl-count>—</strong> تحميل</span>'
-        details=f'''<main id="main"><section class="detail"><div class="container"><a class="back-link" href="../../index.html#catalogue"><span aria-hidden="true">→</span> العودة إلى الفهرس</a><div class="detail-grid"><div class="detail-image"><img src="{prefix}{h(b['cover'])}" alt="غلاف كتاب {h(b['titre'])}"></div><div class="detail-info"><span class="eyebrow">{h(b['collection'])}</span><h1 class="detail-title">{h(b['titre'])}</h1><p class="detail-lead">{h(b['accroche'])}</p><p class="detail-description">{h(b['description'])}</p><div class="detail-meta">{price_meta}{author_meta}<span>{b['pages']} صفحة</span><span>{h(b['date'])}</span><span>PDF</span>{dl_meta}</div><div class="detail-actions">{action_btns}<a class="btn btn-outline" href="https://wa.me/?text={wa_text}" target="_blank" rel="noopener">واتساب</a><button type="button" class="btn btn-outline" data-share data-title="{h(b['titre'])}">مشاركة</button></div><p class="detail-note">{note_txt}</p></div></div>{yt_section}</div></section><section class="other-books"><div class="container"><span class="eyebrow">تصفّح المزيد</span><h2>إصدارات أخرى للقراءة</h2><div class="other-grid">{other_html}</div></div></section></main>'''
+        details=f'''<main id="main"><section class="detail"><div class="container"><a class="back-link" href="../../index.html#catalogue"><span aria-hidden="true">→</span> العودة إلى الفهرس</a><div class="detail-grid"><div class="detail-image"><img src="{prefix}{h(b['cover'])}" alt="غلاف كتاب {h(b['titre'])}"></div><div class="detail-info"><span class="eyebrow">{h(b['collection'])}</span><h1 class="detail-title">{h(b['titre'])}</h1><p class="detail-lead">{h(b['accroche'])}</p><p class="detail-description">{h(b['description'])}</p><div class="detail-meta">{price_meta}{author_meta}<span>{b['pages']} صفحة</span><span>{h(b['date'])}</span><span>PDF</span>{dl_meta}</div><div class="detail-actions">{action_btns}<a class="btn btn-outline" href="https://wa.me/?text={wa_text}" target="_blank" rel="noopener">واتساب</a><button type="button" class="btn btn-outline" data-share data-title="{h(b['titre'])}">مشاركة</button></div><p class="detail-note">{note_txt}</p></div></div>{audio_section}{yt_section}</div></section><section class="other-books"><div class="container"><span class="eyebrow">تصفّح المزيد</span><h2>إصدارات أخرى للقراءة</h2><div class="other-grid">{other_html}</div></div></section></main>'''
         publisher_name='معهد التميّز للنشر'
         page_title=f"{b['titre']} | معهد التميّز للنشر"
     else:
+        audio_btn='<a class="btn btn-audio-hero" href="#ecouter-livre" data-audio-jump><span class="audio-dot" aria-hidden="true">🎧</span> Écouter le livre</a>' if audio else ''
         yt_btn=(f'<a class="btn btn-video-hero" href="#apercu-video" data-yt-jump><span class="play-dot" aria-hidden="true">▶</span> Présentation vidéo</a>' if yt_id else (f'<a class="btn btn-video-hero" href="{h(yt_url)}" target="_blank" rel="noopener"><span class="play-dot" aria-hidden="true">▶</span> Présentation vidéo ↗</a>' if yt_url else ''))
         yt_section=(f'<div class="book-video-box" id="apercu-video"><div class="book-video-info"><span class="eyebrow">Présentation vidéo · Aperçu de l’ouvrage</span><h2 class="serif">Découvrir l’ouvrage en vidéo</h2><p>Un aperçu rapide des enseignements clés de ce livre. Le lecteur vidéo (sans cookie publicitaire) ne se charge qu’au clic pour respecter votre vie privée.</p><div class="detail-actions"><button type="button" class="btn btn-gold" data-yt-jump><span aria-hidden="true">▶</span> Regarder la vidéo</button><a class="btn btn-ghost-light" href="{h(yt_url)}" target="_blank" rel="noopener">Ouvrir sur YouTube <span aria-hidden="true">↗</span></a></div></div><div class="book-yt-stage {yt_fmt}" data-yt-stage data-yt-id="{h(yt_id)}" data-yt-title="{h(b["titre"])}"><button type="button" class="book-yt-facade" data-yt-trigger aria-label="Lancer la présentation vidéo de {h(b["titre"])}"><img src="{prefix}{h(b["cover"])}" alt="Aperçu vidéo — {h(b["titre"])}" loading="lazy"><span class="book-yt-overlay"><span class="video-play-circle" aria-hidden="true">▶</span><span class="book-yt-label">Lancer l’aperçu vidéo</span></span></button></div></div>' if yt_id else '')
         price_meta=f"<span><strong>{h(b.get('prix') or 'Payant')}</strong> · Édition payante</span>" if paid else '<span><strong>Gratuit</strong> · Accès libre</span>'
         if paid:
             buy_btn=f'<a class="btn btn-primary" href="{h(b["lien_achat"])}" target="_blank" rel="noopener">Commander / Acheter <span aria-hidden="true">↗</span></a>' if b.get('lien_achat') else '<span class="btn btn-primary" aria-disabled="true">Édition payante</span>'
             sample_btn=f'<a class="btn btn-outline" href="{prefix}{h(b["extrait_pdf"])}" target="_blank" rel="noopener">Lire un extrait</a>' if b.get('extrait_pdf') else ''
-            action_btns=f'{buy_btn}{sample_btn}{yt_btn}'
+            action_btns=f'{buy_btn}{sample_btn}{audio_btn}{yt_btn}'
             note_txt='Ouvrage payant protégé par le droit d’auteur.'
             dl_meta=''
         else:
             amazon_url=b.get('lien_amazon') or b.get('lien_achat') or ''
             amazon_label=f'Commander en broché ({h(b["prix_broche"])})' if b.get('prix_broche') else 'Commander en broché (Amazon)'
             amazon_btn=f'<a class="btn btn-outline" href="{h(amazon_url)}" target="_blank" rel="noopener">{amazon_label} <span aria-hidden="true">↗</span></a>' if amazon_url else ''
-            action_btns=f'<a class="btn btn-primary" href="{prefix}{h(b["pdf"])}" target="_blank" rel="noopener" data-dl-trigger="{h(slug)}">Lire gratuitement <span aria-hidden="true">↗</span></a><a class="btn btn-outline" href="{prefix}{h(b["pdf"])}" download="{h(slug)}.pdf" data-dl-trigger="{h(slug)}">↓ Télécharger le PDF</a>{amazon_btn}{yt_btn}'
+            action_btns=f'<a class="btn btn-primary" href="{prefix}{h(b["pdf"])}" target="_blank" rel="noopener" data-dl-trigger="{h(slug)}">Lire gratuitement <span aria-hidden="true">↗</span></a>{audio_btn}<a class="btn btn-outline" href="{prefix}{h(b["pdf"])}" download="{h(slug)}.pdf" data-dl-trigger="{h(slug)}">↓ Télécharger le PDF</a>{amazon_btn}{yt_btn}'
             note_txt='Aucune inscription et aucun paiement requis. Œuvre protégée par le droit d’auteur.'
             dl_meta=f'<span data-dl-counter="{h(slug)}" data-dl-ns="institut-excellence-v1"><strong data-dl-count>—</strong> téléchargements</span>'
-        details=f'''<main id="main"><section class="detail"><div class="container"><a class="back-link" href="../../index.html#catalogue"><span aria-hidden="true">←</span> Retour au catalogue</a><div class="detail-grid"><div class="detail-image"><img src="{prefix}{h(b['cover'])}" alt="Couverture de {h(b['titre'])}"></div><div class="detail-info"><span class="eyebrow">{h(b['collection'])}</span><h1 class="detail-title">{h(b['titre'])}</h1><p class="detail-lead">{h(b['accroche'])}</p><p class="detail-description">{h(b['description'])}</p><div class="detail-meta">{price_meta}{author_meta}<span>{b['pages']} pages</span><span>{h(b['date'])}</span><span>PDF</span>{dl_meta}</div><div class="detail-actions">{action_btns}<a class="btn btn-outline" href="https://wa.me/?text={wa_text}" target="_blank" rel="noopener">WhatsApp</a><button type="button" class="btn btn-outline" data-share data-title="{h(b['titre'])}">Partager</button></div><p class="detail-note">{note_txt}</p></div></div>{yt_section}</div></section><section class="other-books"><div class="container"><span class="eyebrow">Poursuivre la découverte</span><h2>D’autres ouvrages à lire</h2><div class="other-grid">{other_html}</div></div></section></main>'''
+        details=f'''<main id="main"><section class="detail"><div class="container"><a class="back-link" href="../../index.html#catalogue"><span aria-hidden="true">←</span> Retour au catalogue</a><div class="detail-grid"><div class="detail-image"><img src="{prefix}{h(b['cover'])}" alt="Couverture de {h(b['titre'])}"></div><div class="detail-info"><span class="eyebrow">{h(b['collection'])}</span><h1 class="detail-title">{h(b['titre'])}</h1><p class="detail-lead">{h(b['accroche'])}</p><p class="detail-description">{h(b['description'])}</p><div class="detail-meta">{price_meta}{author_meta}<span>{b['pages']} pages</span><span>{h(b['date'])}</span><span>PDF</span>{dl_meta}</div><div class="detail-actions">{action_btns}<a class="btn btn-outline" href="https://wa.me/?text={wa_text}" target="_blank" rel="noopener">WhatsApp</a><button type="button" class="btn btn-outline" data-share data-title="{h(b['titre'])}">Partager</button></div><p class="detail-note">{note_txt}</p></div></div>{audio_section}{yt_section}</div></section><section class="other-books"><div class="container"><span class="eyebrow">Poursuivre la découverte</span><h2>D’autres ouvrages à lire</h2><div class="other-grid">{other_html}</div></div></section></main>'''
         publisher_name='Institut de l’Excellence'
         page_title=f"{b['titre']} | Institut de l’Excellence"
     # Schema.org JSON-LD helps search engines describe book pages.
     schema={'@context':'https://schema.org','@type':'Book','name':b['titre'],'description':b['description'],'inLanguage':'ar' if ar else b.get('langue','fr'),'numberOfPages':b['pages'],'bookFormat':'https://schema.org/EBook','isAccessibleForFree':not paid,'publisher':{'@type':'Organization','name':publisher_name},'image':absolute('/'+b['cover'])}
     if b.get('auteur'):schema['author']={'@type':'Person','name':b['auteur']}
+    if audio:
+        audio_ld={'@type':'AudioObject','name':f"{b['titre']} (Audio)",'contentUrl':audio['raw_url'] if audio['raw_url'].startswith('https://') else absolute('/'+audio['raw_url']),'encodingFormat':'audio/mpeg','inLanguage':audio['langue'] or ('ar' if ar else 'fr')}
+        if audio['duree_sec']:audio_ld['duration']=iso_duration(audio['duree_sec'])
+        schema['associatedMedia']=audio_ld
     schema_tag='<script type="application/ld+json">'+json.dumps(schema,ensure_ascii=False).replace('</','<\\/')+'</script>'
     p=ROOT/'livres'/slug;p.mkdir(parents=True,exist_ok=True)
     page=shell(page_title,b['description'],f'/livres/{slug}/',f'assets/img/partage/{slug}.jpg',details,prefix,lang).replace('</head>',schema_tag+'</head>')

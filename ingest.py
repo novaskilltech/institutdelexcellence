@@ -136,6 +136,8 @@ def build_entry(pdf_path: Path, page_count: int, pdf_meta: dict, sidecar: dict) 
     for extra_key in ("lien_youtube", "lien_amazon", "lien_achat", "prix_broche"):
         if sidecar.get(extra_key):
             entry[extra_key] = str(sidecar[extra_key]).strip()
+    if isinstance(sidecar.get("audio"), dict) and sidecar["audio"].get("url"):
+        entry["audio"] = sidecar["audio"]
     return entry
 
 
@@ -179,6 +181,8 @@ def process_inbox() -> int:
 
         if is_update:
             backup_existing(slug)
+            if "audio" not in entry and isinstance(books[by_slug[slug]].get("audio"), dict):
+                entry["audio"] = books[by_slug[slug]]["audio"]
             books[by_slug[slug]] = entry
         else:
             by_slug[slug] = len(books)

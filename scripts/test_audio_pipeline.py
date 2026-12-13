@@ -81,6 +81,13 @@ class AudioPipelineTests(unittest.TestCase):
         self.assertEqual(args_mistral.provider, "mistral")
         self.assertEqual(args_mistral.mistral_model, "voxtral-mini-tts-3-0")
         self.assertEqual(args_mistral.mistral_voice_fr, "voice_592")
+        args_azure = gen.parse_args(["--provider", "azure", "--lang", "ar", "--all", "--force"])
+        self.assertEqual(args_azure.provider, "azure")
+        self.assertEqual(args_azure.azure_voice_ar, "ar-SA-HamedNeural")
+        self.assertEqual(args_azure.lang, "ar")
+        ssml = gen.build_azure_ssml("قال تعالى & <اختبار>", "ar-SA-HamedNeural")
+        self.assertIn("xml:lang='ar-SA'", ssml)
+        self.assertIn("&amp; &lt;اختبار&gt;", ssml)
 
     def test_build_audio_rendering_and_url_security(self):
         # Vérifie que build.py rejette les URL non sûres et génère un lecteur FR/AR valide.

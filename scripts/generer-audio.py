@@ -20,7 +20,9 @@ Sécurité :
 from __future__ import annotations
 
 import argparse
+import asyncio
 import base64
+import html as html_lib
 import json
 import os
 import re
@@ -52,6 +54,9 @@ OPENROUTER_CLEAN_MODEL = "mistralai/mistral-small-3.2-24b-instruct"
 MISTRAL_BASE_URL = "https://api.mistral.ai/v1"
 MISTRAL_TTS_MODEL = "voxtral-mini-tts-3-0"
 MISTRAL_CLEAN_MODEL = "mistral-small-latest"
+AZURE_DEFAULT_REGION = "francecentral"
+AZURE_DEFAULT_VOICE_FR = "fr-FR-HenriNeural"
+AZURE_DEFAULT_VOICE_AR = "ar-SA-HamedNeural"
 GEMINI_TTS_MODEL = "gemini-3.8-flash-tts"
 
 
@@ -564,6 +569,69 @@ def synthesize_chunk_mistral(
         out_path.write_bytes(raw)
 
 
+def build_azure_ssml(text: str, voice: str, rate: str = "-4%") -> str:
+    """Construit un document SSML valide pour Microsoft Azure AI Speech."""
+    parts = voice.split("-")
+    xml_lang = f"{parts[0]}-{parts[1]}" if len(parts) >= 2 else "ar-SA"
+    escaped = html_lib.escape(text, quote=False)
+    return (
+        f"<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='{xml_lang}'>"
+        f"<voice name='{html_lib.escape(voice, quote=True)}'>"
+        f"<prosody rate='{html_lib.escape(rate, quote=True)}'>{escaped}</prosody>"
+        f"</voice></speak>"
+    )
+
+
+def synthesize_chunk_azure(
+    text: str,
+    lang: str,
+    voice: str,
+    out_path: Path,
+    region: str = "",
+    rate: str = "-4%",
+) -> None:
+    """Adaptateur officiel Microsoft Azure AI Speech (REST SSML -> MP3 24kHz mono)."""
+    api_key = os.environ.get("AZURE_SPEECH_KEY")
+    eff_region = (region or os.environ.get("AZURE_SPEECH_REGION") or AZURE_DEFAULT_REGION).strip()
+    if not api_key:
+        raise RuntimeError(
+            "AZURE_SPEECH_KEY introuvable. Définissez AZURE_SPEECH_KEY (et AZURE_SPEECH_REGION) "
+            "dans l'environnement ou dans le fichier local .env (ignoré par Git)."
+        )
+    ssml = build_azure_ssml(text, voice, rate=rate)
+    url = f"https://{eff_region}.tts.speech.microsoft.com/cognitiveservices/v1"
+    req = urllib.request.Request(
+        url,
+        data=ssml.encode("utf-8"),
+        headers={
+            "Ocp-Apim-Subscription-Key": api_key,
+            "Content-Type": "application/ssml+xml",
+            "X-Microsoft-OutputFormat": "audio-24khz-96kbitrate-mono-mp3",
+            "User-Agent": "InstitutExcellenceAudiobooks",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=90) as resp:
+        out_path.write_bytes(resp.read())
+
+
+def synthesize_chunk_edge(
+    text: str,
+    lang: str,
+    voice: str,
+    out_path: Path,
+    rate: str = "-4%",
+) -> None:
+    """Adaptateur voix neurales Microsoft via edge-tts (idéal pour audition/tests locaux)."""
+    import edge_tts
+
+    async def _run() -> None:
+        comm = edge_tts.Communicate(text, voice=voice, rate=rate)
+        await comm.save(str(out_path))
+
+    asyncio.run(_run())
+
+
 def synthesize_chunk_gemini(
     text: str,
     lang: str,
@@ -613,6 +681,8 @@ def synthesize_with_retry(
     out_path: Path,
     openrouter_model: str = OPENROUTER_AUDIO_MODEL,
     mistral_model: str = MISTRAL_TTS_MODEL,
+    azure_region: str = "",
+    speech_rate: str = "-4%",
     max_retries: int = 4,
 ) -> None:
     tmp_path = out_path.with_suffix(out_path.suffix + ".tmp")
@@ -631,6 +701,10 @@ def synthesize_with_retry(
                 )
             elif provider == "mistral":
                 synthesize_chunk_mistral(text, lang, voice, tmp_path, model=mistral_model)
+            elif provider == "azure":
+                synthesize_chunk_azure(text, lang, voice, tmp_path, region=azure_region, rate=speech_rate)
+            elif provider == "edge":
+                synthesize_chunk_edge(text, lang, voice, tmp_path, rate=speech_rate)
             elif provider == "gemini":
                 synthesize_chunk_gemini(text, lang, voice, tmp_path)
             else:
@@ -871,6 +945,10 @@ def process_book(book: dict, args: argparse.Namespace) -> dict | None:
         voice = args.mistral_voice_ar if lang == "ar" else args.mistral_voice_fr
         ext = ".mp3"
         voice_label = f"Mistral Voxtral ({voice or 'default'})"
+    elif provider in ("azure", "edge"):
+        voice = args.azure_voice_ar if lang == "ar" else args.azure_voice_fr
+        ext = ".mp3"
+        voice_label = f"Azure Neural ({voice})"
     else:
         voice = args.gemini_voice_ar if lang == "ar" else args.gemini_voice_fr
         ext = ".wav"
@@ -901,6 +979,8 @@ def process_book(book: dict, args: argparse.Namespace) -> dict | None:
                     chunk_file,
                     args.openrouter_model,
                     args.mistral_model,
+                    args.azure_region,
+                    args.speech_rate,
                 ): idx
                 for idx, chunk_text, chunk_file in todo
             }
@@ -942,8 +1022,13 @@ def parse_args(argv: Iterable[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Générateur de livres audio FR/AR (Institut de l'Excellence).")
     p.add_argument("--slug", action="append", help="Slug d'un livre à traiter (répétable).")
     p.add_argument("--all", action="store_true", help="Traiter tous les livres gratuits sans audio.")
-    p.add_argument("--provider", choices=("openrouter", "mistral", "openai", "gemini"), default="openrouter")
+    p.add_argument("--provider", choices=("openrouter", "azure", "edge", "mistral", "openai", "gemini"), default="openrouter")
     p.add_argument("--openrouter-model", default=OPENROUTER_AUDIO_MODEL, help="Modèle audio OpenRouter (défaut: openai/gpt-audio-mini).")
+    p.add_argument("--azure-region", default="", help="Région Azure Speech (défaut: AZURE_SPEECH_REGION ou francecentral).")
+    p.add_argument("--azure-voice-fr", default=AZURE_DEFAULT_VOICE_FR, help="Voix Azure Neural FR (défaut: fr-FR-HenriNeural).")
+    p.add_argument("--azure-voice-ar", default=AZURE_DEFAULT_VOICE_AR, help="Voix Azure Neural AR Fusha (défaut: ar-SA-HamedNeural).")
+    p.add_argument("--speech-rate", default="-4%", help="Vitesse SSML Azure/Edge (défaut: -4%% pour narration posée).")
+    p.add_argument("--lang", choices=("all", "fr", "ar"), default="all", help="Filtrer --all par langue (fr ou ar).")
     p.add_argument("--mistral-model", default=MISTRAL_TTS_MODEL, help="Modèle Mistral TTS (défaut: voxtral-mini-tts-3-0).")
     p.add_argument("--mistral-voice-fr", default="", help="voice_id Mistral Voxtral FR (préréglé ou cloné).")
     p.add_argument("--mistral-voice-ar", default="", help="voice_id Mistral Voxtral AR (préréglé ou cloné).")
@@ -986,7 +1071,10 @@ def main(argv: Iterable[str] | None = None) -> int:
             [
                 b
                 for b in books
-                if not is_paid_book(b) and b.get("pdf") and (args.force or not b.get("audio"))
+                if not is_paid_book(b)
+                and b.get("pdf")
+                and (args.force or not b.get("audio"))
+                and (args.lang == "all" or detect_book_lang(b) == args.lang)
             ],
             key=lambda b: int(b.get("pages") or 0),
         )

@@ -430,11 +430,11 @@
     "langue": "العربية",
     "audio": {
       "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/sharh-nuzhat-al-mushtagheleen-ibn-al-qasih-a5-couverture-signee.mp3",
-      "duree_sec": 710,
-      "duree": "12 دقيقة",
+      "duree_sec": 1058,
+      "duree": "18 دقيقة",
       "langue": "ar-SA",
-      "voix": "OpenRouter Onyx",
-      "taille_mo": 5.42
+      "voix": "Azure Neural (ar-SA-HamedNeural)",
+      "taille_mo": 8.07
     }
   },
   {
@@ -452,11 +452,11 @@
     "langue": "العربية",
     "audio": {
       "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/1.mp3",
-      "duree_sec": 5533,
-      "duree": "1 س 32 د",
+      "duree_sec": 9076,
+      "duree": "2 س 31 د",
       "langue": "ar-SA",
-      "voix": "OpenRouter Onyx",
-      "taille_mo": 42.21
+      "voix": "Azure Neural (ar-SA-HamedNeural)",
+      "taille_mo": 69.25
     }
   },
   {
@@ -662,11 +662,11 @@
     "langue": "العربية",
     "audio": {
       "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/risala-ila-al-muwazzafin-a5.mp3",
-      "duree_sec": 1292,
-      "duree": "22 دقيقة",
+      "duree_sec": 1705,
+      "duree": "28 دقيقة",
       "langue": "ar-SA",
-      "voix": "OpenRouter Onyx",
-      "taille_mo": 9.86
+      "voix": "Azure Neural (ar-SA-HamedNeural)",
+      "taille_mo": 13.01
     }
   },
   {
@@ -1020,11 +1020,11 @@
     "langue": "العربية",
     "audio": {
       "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/al-murafiq-al-salih-fi-rihlat-al-umra.mp3",
-      "duree_sec": 1629,
-      "duree": "27 دقيقة",
+      "duree_sec": 1549,
+      "duree": "26 دقيقة",
       "langue": "ar-SA",
-      "voix": "OpenRouter Onyx",
-      "taille_mo": 12.43
+      "voix": "Azure Neural (ar-SA-HamedNeural)",
+      "taille_mo": 11.82
     }
   },
   {
@@ -1152,11 +1152,11 @@
     "langue": "العربية",
     "audio": {
       "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/la-main-qui-demande-version-arabe-corrigee.mp3",
-      "duree_sec": 822,
-      "duree": "14 دقيقة",
+      "duree_sec": 1032,
+      "duree": "17 دقيقة",
       "langue": "ar-SA",
-      "voix": "OpenRouter Onyx",
-      "taille_mo": 6.27
+      "voix": "Azure Neural (ar-SA-HamedNeural)",
+      "taille_mo": 7.87
     }
   },
   {
@@ -1219,11 +1219,11 @@
     "langue": "العربية",
     "audio": {
       "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/al-moussalaha-islah-dhat-al-bayn.mp3",
-      "duree_sec": 1462,
-      "duree": "24 دقيقة",
+      "duree_sec": 1951,
+      "duree": "33 دقيقة",
       "langue": "ar-SA",
-      "voix": "OpenRouter Onyx",
-      "taille_mo": 11.16
+      "voix": "Azure Neural (ar-SA-HamedNeural)",
+      "taille_mo": 14.88
     }
   },
   {

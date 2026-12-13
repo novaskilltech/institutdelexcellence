@@ -430,11 +430,11 @@
     "langue": "العربية",
     "audio": {
       "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/sharh-nuzhat-al-mushtagheleen-ibn-al-qasih-a5-couverture-signee.mp3",
-      "duree_sec": 1058,
-      "duree": "18 دقيقة",
+      "duree_sec": 839,
+      "duree": "14 دقيقة",
       "langue": "ar-SA",
-      "voix": "Azure Neural (ar-SA-HamedNeural)",
-      "taille_mo": 8.07
+      "voix": "OpenRouter gpt-audio (Onyx)",
+      "taille_mo": 6.4
     }
   },
   {
@@ -662,11 +662,11 @@
     "langue": "العربية",
     "audio": {
       "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/risala-ila-al-muwazzafin-a5.mp3",
-      "duree_sec": 1705,
-      "duree": "28 دقيقة",
+      "duree_sec": 1479,
+      "duree": "25 دقيقة",
       "langue": "ar-SA",
-      "voix": "Azure Neural (ar-SA-HamedNeural)",
-      "taille_mo": 13.01
+      "voix": "OpenRouter gpt-audio (Onyx)",
+      "taille_mo": 11.28
     }
   },
   {
@@ -1020,11 +1020,11 @@
     "langue": "العربية",
     "audio": {
       "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/al-murafiq-al-salih-fi-rihlat-al-umra.mp3",
-      "duree_sec": 1549,
-      "duree": "26 دقيقة",
+      "duree_sec": 1722,
+      "duree": "29 دقيقة",
       "langue": "ar-SA",
-      "voix": "Azure Neural (ar-SA-HamedNeural)",
-      "taille_mo": 11.82
+      "voix": "OpenRouter gpt-audio (Onyx)",
+      "taille_mo": 13.14
     }
   },
   {
@@ -1152,11 +1152,11 @@
     "langue": "العربية",
     "audio": {
       "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/la-main-qui-demande-version-arabe-corrigee.mp3",
-      "duree_sec": 1032,
-      "duree": "17 دقيقة",
+      "duree_sec": 944,
+      "duree": "16 دقيقة",
       "langue": "ar-SA",
-      "voix": "Azure Neural (ar-SA-HamedNeural)",
-      "taille_mo": 7.87
+      "voix": "OpenRouter gpt-audio (Onyx)",
+      "taille_mo": 7.2
     }
   },
   {
@@ -1219,11 +1219,11 @@
     "langue": "العربية",
     "audio": {
       "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/al-moussalaha-islah-dhat-al-bayn.mp3",
-      "duree_sec": 1951,
-      "duree": "33 دقيقة",
+      "duree_sec": 1692,
+      "duree": "28 دقيقة",
       "langue": "ar-SA",
-      "voix": "Azure Neural (ar-SA-HamedNeural)",
-      "taille_mo": 14.88
+      "voix": "OpenRouter gpt-audio (Onyx)",
+      "taille_mo": 12.91
     }
   },
   {

@@ -940,7 +940,8 @@ def process_book(book: dict, args: argparse.Namespace) -> dict | None:
     elif provider == "openrouter":
         voice = args.voice_ar if lang == "ar" else args.voice_fr
         ext = ".wav"
-        voice_label = f"OpenRouter {voice.capitalize()}"
+        short_m = args.openrouter_model.split("/")[-1]
+        voice_label = f"OpenRouter {short_m} ({voice.capitalize()})"
     elif provider == "mistral":
         voice = args.mistral_voice_ar if lang == "ar" else args.mistral_voice_fr
         ext = ".mp3"
@@ -955,7 +956,12 @@ def process_book(book: dict, args: argparse.Namespace) -> dict | None:
         voice_label = f"Gemini {voice}"
 
     voice_slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", voice or "default")
-    chunks_dir = cache_dir / f"chunks_{provider}_{voice_slug}"
+    model_slug = (
+        "_" + re.sub(r"[^a-zA-Z0-9_-]+", "_", args.openrouter_model.split("/")[-1])
+        if provider == "openrouter" and args.openrouter_model != OPENROUTER_AUDIO_MODEL
+        else ""
+    )
+    chunks_dir = cache_dir / f"chunks_{provider}{model_slug}_{voice_slug}"
     chunks_dir.mkdir(parents=True, exist_ok=True)
 
     chunk_files: list[Path] = [chunks_dir / f"chunk_{idx:04d}{ext}" for idx in range(len(chunks))]

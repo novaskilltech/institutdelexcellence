@@ -1247,5 +1247,47 @@
       "voix": "OpenRouter Onyx",
       "taille_mo": 12.64
     }
+  },
+  {
+    "slug": "elles-ont-transmis-bati-et-servi",
+    "titre": "Elles ont transmis, bâti et servi",
+    "accroche": "Huit femmes de l’histoire musulmane pour éclairer l’engagement d’aujourd’hui",
+    "description": "Édition biographique enrichie (47 pages) consacrée à huit figures féminines marquantes de l’histoire musulmane — de Fâtima al-Zahrâ’ et Aïcha bint Abî Bakr à Râbi‘a al-‘Adawiyya, Zubayda bint Ja‘far, Karîma al-Marwaziyya, Aïcha bint ‘Abd al-Hâdî, Hürrem Sultan et Nana Asma’u — à travers leurs actes de transmission, de bâtisse et de service.",
+    "collection": "Histoire & biographies",
+    "categorie": "Histoire & biographies",
+    "categorie_id": "histoires",
+    "pages": 47,
+    "date": "Décembre 2026",
+    "pdf": "pdfs/elles-ont-transmis-bati-et-servi.pdf",
+    "auteur": "Salah Eddine Ahmed Abou Soulaymane",
+    "langue": "Français"
+  },
+  {
+    "slug": "l-art-de-vivre-avec-les-autres-mudarah",
+    "titre": "L’art de vivre avec les autres — Al-Mudârâh",
+    "accroche": "Le tact relationnel, une vertu islamique au service des relations humaines",
+    "description": "À la lumière du Coran et de la tradition prophétique, cet ouvrage (26 pages) explore la vertu de la mudârâh (le tact relationnel) : distinguer la douceur de la complaisance, savoir ménager les cœurs sans compromettre sa foi et apaiser les relations familiales et sociales.",
+    "collection": "Éthique et spiritualité musulmanes",
+    "categorie": "Éducation",
+    "categorie_id": "education",
+    "pages": 26,
+    "date": "Décembre 2026",
+    "pdf": "pdfs/l-art-de-vivre-avec-les-autres-mudarah.pdf",
+    "auteur": "Salah Eddine Ahmed Abou Soulaymane",
+    "langue": "Français"
+  },
+  {
+    "slug": "le-grand-guide-du-the",
+    "titre": "Le grand guide du thé",
+    "accroche": "De la feuille à la tasse — Culture, dégustation, infusions et douze recettes",
+    "description": "Un guide pratique et culturel (30 pages) pour découvrir l’univers du thé : le théier et les six grandes familles, la maîtrise de l’infusion, les traditions de dégustation à travers le monde, les repères de santé, douze recettes et un carnet de dégustation.",
+    "collection": "Culture & art de vivre",
+    "categorie": "Éducation",
+    "categorie_id": "education",
+    "pages": 30,
+    "date": "Décembre 2026",
+    "pdf": "pdfs/le-grand-guide-du-the.pdf",
+    "auteur": "Salah Eddine Ahmed Abou Soulaymane",
+    "langue": "Français"
   }
 ]

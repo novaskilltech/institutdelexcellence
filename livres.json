@@ -1260,7 +1260,15 @@
     "date": "Décembre 2026",
     "pdf": "pdfs/elles-ont-transmis-bati-et-servi.pdf",
     "auteur": "Salah Eddine Ahmed Abou Soulaymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/elles-ont-transmis-bati-et-servi.mp3",
+      "duree_sec": 4073,
+      "duree": "1 h 08",
+      "langue": "fr-FR",
+      "voix": "OpenRouter gpt-audio (Onyx)",
+      "taille_mo": 31.08
+    }
   },
   {
     "slug": "l-art-de-vivre-avec-les-autres-mudarah",
@@ -1274,7 +1282,15 @@
     "date": "Décembre 2026",
     "pdf": "pdfs/l-art-de-vivre-avec-les-autres-mudarah.pdf",
     "auteur": "Salah Eddine Ahmed Abou Soulaymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/l-art-de-vivre-avec-les-autres-mudarah.mp3",
+      "duree_sec": 1582,
+      "duree": "26 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter gpt-audio (Onyx)",
+      "taille_mo": 12.07
+    }
   },
   {
     "slug": "le-grand-guide-du-the",
@@ -1288,6 +1304,14 @@
     "date": "Décembre 2026",
     "pdf": "pdfs/le-grand-guide-du-the.pdf",
     "auteur": "Salah Eddine Ahmed Abou Soulaymane",
-    "langue": "Français"
+    "langue": "Français",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/le-grand-guide-du-the.mp3",
+      "duree_sec": 1761,
+      "duree": "29 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter gpt-audio (Onyx)",
+      "taille_mo": 13.44
+    }
   }
 ]

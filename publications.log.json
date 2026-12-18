@@ -537,5 +537,33 @@
     "slug": "le-grand-guide-du-the",
     "titre": "Le grand guide du thé",
     "pages": 30
+  },
+  {
+    "timestamp": "2026-12-18T18:07:25.702068+00:00",
+    "action": "added",
+    "slug": "j-ai-lu-devant-elle-tome-i",
+    "titre": "J’ai lu devant elle — Tome I — Les femmes dans la transmission du Coran et de la Sounnah",
+    "pages": 40
+  },
+  {
+    "timestamp": "2026-12-18T18:07:25.706301+00:00",
+    "action": "added",
+    "slug": "j-ai-lu-devant-elle-tome-ii",
+    "titre": "J’ai lu devant elle — Tome II — Cinq grandes vies",
+    "pages": 60
+  },
+  {
+    "timestamp": "2026-12-18T18:07:25.709098+00:00",
+    "action": "added",
+    "slug": "la-lettre-raa-dans-les-dix-lectures-a5",
+    "titre": "La Lettre Raa Dans Les Dix Lectures A5",
+    "pages": 91
+  },
+  {
+    "timestamp": "2026-12-18T18:07:25.711639+00:00",
+    "action": "added",
+    "slug": "quand-la-bidah-est-imposee-livret-a5",
+    "titre": "Quand La Bidah Est Imposee Livret A5",
+    "pages": 39
   }
 ]

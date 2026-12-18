@@ -1313,5 +1313,55 @@
       "voix": "OpenRouter gpt-audio (Onyx)",
       "taille_mo": 13.44
     }
+  },
+  {
+    "slug": "j-ai-lu-devant-elle-tome-i",
+    "titre": "J’ai lu devant elle — Tome I — Les femmes dans la transmission du Coran et de la Sounnah",
+    "accroche": "Ouvrage de 40 pages au format PDF",
+    "description": "J’ai lu devant elle — Tome I — Les femmes dans la transmission du Coran et de la Sounnah — ouvrage de 40 pages proposé en lecture et téléchargement gratuits par l’Institut de l’Excellence.",
+    "collection": "Éditions de l’Institut",
+    "categorie": "Éducation",
+    "categorie_id": "education",
+    "pages": 40,
+    "date": "Décembre 2026",
+    "pdf": "pdfs/j-ai-lu-devant-elle-tome-i.pdf",
+    "auteur": "Salah Eddine Ahmed Abou Soulaymane"
+  },
+  {
+    "slug": "j-ai-lu-devant-elle-tome-ii",
+    "titre": "J’ai lu devant elle — Tome II — Cinq grandes vies",
+    "accroche": "Ouvrage de 60 pages au format PDF",
+    "description": "J’ai lu devant elle — Tome II — Cinq grandes vies — ouvrage de 60 pages proposé en lecture et téléchargement gratuits par l’Institut de l’Excellence.",
+    "collection": "Éditions de l’Institut",
+    "categorie": "Éducation",
+    "categorie_id": "education",
+    "pages": 60,
+    "date": "Décembre 2026",
+    "pdf": "pdfs/j-ai-lu-devant-elle-tome-ii.pdf",
+    "auteur": "Salah Eddine Ahmed Abou Soulaymane"
+  },
+  {
+    "slug": "la-lettre-raa-dans-les-dix-lectures-a5",
+    "titre": "La Lettre Raa Dans Les Dix Lectures A5",
+    "accroche": "Ouvrage de 91 pages au format PDF",
+    "description": "La Lettre Raa Dans Les Dix Lectures A5 — ouvrage de 91 pages proposé en lecture et téléchargement gratuits par l’Institut de l’Excellence.",
+    "collection": "Éditions de l’Institut",
+    "categorie": "Éducation",
+    "categorie_id": "education",
+    "pages": 91,
+    "date": "Décembre 2026",
+    "pdf": "pdfs/la-lettre-raa-dans-les-dix-lectures-a5.pdf"
+  },
+  {
+    "slug": "quand-la-bidah-est-imposee-livret-a5",
+    "titre": "Quand La Bidah Est Imposee Livret A5",
+    "accroche": "Ouvrage de 39 pages au format PDF",
+    "description": "Quand La Bidah Est Imposee Livret A5 — ouvrage de 39 pages proposé en lecture et téléchargement gratuits par l’Institut de l’Excellence.",
+    "collection": "Éditions de l’Institut",
+    "categorie": "Éducation",
+    "categorie_id": "education",
+    "pages": 39,
+    "date": "Décembre 2026",
+    "pdf": "pdfs/quand-la-bidah-est-imposee-livret-a5.pdf"
   }
 ]

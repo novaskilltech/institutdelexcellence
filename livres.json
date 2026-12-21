@@ -1366,14 +1366,16 @@
   },
   {
     "slug": "qalun-livre-complet-a5",
-    "titre": "Qalun Livre Complet A5",
-    "accroche": "Ouvrage de 34 pages au format PDF",
-    "description": "Qalun Livre Complet A5 — ouvrage de 34 pages proposé en lecture et téléchargement gratuits par l’Institut de l’Excellence.",
-    "collection": "Éditions de l’Institut",
-    "categorie": "Éducation",
-    "categorie_id": "education",
+    "titre": "أصول رواية قالون عن نافع",
+    "accroche": "من طريق الشاطبية والطيبة، مع بيان الطرق العشر النافعية ومقارنة بين قالون وورش",
+    "description": "كتيّب مختصر في أصول رواية قالون عن نافع من طريق الشاطبية والطيبة، مع بيان الطرق العشر النافعية، وأحكام المد والهمز وميم الجمع والإدغام والإمالة في جداول تسهل المراجعة، ومقارنة لفرش الحروف بين روايتي قالون وورش عن نافع. معين لطلبة علم القراءات وحفاظ القرآن ومعلمي التجويد.",
+    "collection": "علوم القرآن والقراءات",
+    "categorie": "Sciences du Coran",
+    "categorie_id": "coran",
     "pages": 34,
-    "date": "Décembre 2026",
-    "pdf": "pdfs/qalun-livre-complet-a5.pdf"
+    "date": "ديسمبر 2026",
+    "pdf": "pdfs/qalun-livre-complet-a5.pdf",
+    "auteur": "صلاح الدين أحمد أبو سليمان",
+    "langue": "العربية"
   }
 ]

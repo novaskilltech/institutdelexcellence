@@ -1398,5 +1398,18 @@
       "voix": "OpenRouter gpt-audio (Onyx)",
       "taille_mo": 13.21
     }
+  },
+  {
+    "slug": "an-naf-al-awfar",
+    "titre": "النفع الأوفر في قراءة أبي جعفر",
+    "accroche": "Ouvrage de 248 pages au format PDF",
+    "description": "النفع الأوفر في قراءة أبي جعفر — ouvrage de 248 pages proposé en lecture et téléchargement gratuits par l’Institut de l’Excellence.",
+    "collection": "Éditions de l’Institut",
+    "categorie": "Éducation",
+    "categorie_id": "education",
+    "pages": 248,
+    "date": "Décembre 2026",
+    "pdf": "pdfs/an-naf-al-awfar.pdf",
+    "auteur": "صلاح الدين أحمد أبو سليمان"
   }
 ]

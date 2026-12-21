@@ -1377,5 +1377,18 @@
     "pdf": "pdfs/qalun-livre-complet-a5.pdf",
     "auteur": "صلاح الدين أحمد أبو سليمان",
     "langue": "العربية"
+  },
+  {
+    "slug": "toute-belle-pour-les-autres-salah-eddine-ahmed-abou-soulaymane",
+    "titre": "Toute belle pour les autres, négligente au foyer ?",
+    "accroche": "Ouvrage de 28 pages au format PDF",
+    "description": "Toute belle pour les autres, négligente au foyer ? — ouvrage de 28 pages proposé en lecture et téléchargement gratuits par l’Institut de l’Excellence.",
+    "collection": "Éditions de l’Institut",
+    "categorie": "Éducation",
+    "categorie_id": "education",
+    "pages": 28,
+    "date": "Décembre 2026",
+    "pdf": "pdfs/toute-belle-pour-les-autres-salah-eddine-ahmed-abou-soulaymane.pdf",
+    "auteur": "Salah Eddine Ahmed Abou Soulaymane"
   }
 ]

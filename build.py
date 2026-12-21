@@ -46,19 +46,30 @@ try:
                 try:return ImageFont.truetype(p,size)
                 except OSError:continue
         return ImageFont.load_default()
-    def og_image(book=None):
+    def og_image(book=None,home_lang='fr'):
         W,H=1200,630;im=Image.new('RGB',(W,H),(19,56,47));d=ImageDraw.Draw(im)
-        ar=is_arabic_book(book)
+        ar=is_arabic_book(book) if book else (home_lang=='ar')
+        en=(not book) and (home_lang=='en')
         # Art direction: luminous green circles and small brass ornaments
         d.ellipse((650,-340,1390,390),fill=(25,68,56))
         d.ellipse((790,330,1230,770),outline=(128,115,78),width=2)
         if ar:
             d.line((645,104,760,104),fill=(184,144,83),width=3)
             d.text((760,57),'معهد الإحسان لتعليم القرآن',font=F(ARABIC_BOLD_FONTS,25),fill=(230,209,164),anchor='ra',direction='rtl',language='ar')
+        elif en:
+            d.line((65,104,180,104),fill=(184,144,83),width=3)
+            d.text((65,57),'AL-IHSAN INSTITUTE',font=F(SANS_FONTS,25),fill=(230,209,164))
         else:
             d.line((65,104,180,104),fill=(184,144,83),width=3)
             d.text((65,57),'INSTITUT DE L’EXCELLENCE',font=F(SANS_FONTS,25),fill=(230,209,164))
-        title=book['titre'] if book else 'Des savoirs à transmettre.\nDes livres à partager.'
+        if book:
+            title=book['titre']
+        elif ar:
+            title='العلم يُنقل ويُورَث.\nوالكتاب يُشارك.'
+        elif en:
+            title='Knowledge to transmit.\nBooks to share.'
+        else:
+            title='Des savoirs à transmettre.\nDes livres à partager.'
         max_chars=28 if ar else (26 if book else 29)
         # Split by character length without cutting words.
         lines=[]
@@ -67,12 +78,19 @@ try:
         top=161
         for line in lines[:4]:
             if ar:
-                d.text((760,top),line,font=F(ARABIC_BOLD_FONTS,46),fill=(249,248,239),anchor='ra',direction='rtl',language='ar')
+                d.text((760,top),line,font=F(ARABIC_BOLD_FONTS,46 if book else 50),fill=(249,248,239),anchor='ra',direction='rtl',language='ar')
                 top+=74
             else:
                 d.text((65,top),line,font=F(SERIF_FONTS,51 if book else 52),fill=(249,248,239))
                 top+=80
-        subtitle=(book['accroche'] if book else 'Maison d’édition · Spiritualité, Coran, fiqh, histoire & éducation')
+        if book:
+            subtitle=book['accroche']
+        elif ar:
+            subtitle='دار نشر · علوم القرآن والقراءات والآداب والتزكية'
+        elif en:
+            subtitle='Publishing House · Spirituality, Quranic sciences, fiqh, history & education'
+        else:
+            subtitle='Maison d’édition · Spiritualité, Coran, fiqh, histoire & éducation'
         sublines=textwrap.wrap(subtitle,width=52)
         y=max(420,top+8)
         for line in sublines[:2]:
@@ -83,13 +101,21 @@ try:
             y+=34
         pill_font=F(ARABIC_BOLD_FONTS if ar else SANS_FONTS,18)
         if ar:
-            pill_txt=(book.get('prix') or 'إصدار مدفوع') if (book.get('categorie_id')=='payants' or book.get('payant') or book.get('prix')) else 'مجاني · متاح للجميع'
-            tb=d.textbbox((0,0),pill_txt,font=pill_font)
+            if book:
+                pill_txt=(book.get('prix') or 'إصدار مدفوع') if (book.get('categorie_id')=='payants' or book.get('payant') or book.get('prix')) else 'مجاني · متاح للجميع'
+            else:
+                pill_txt='دار نشر · وصول مجاني'
+            tb=d.textbbox((0,0),pill_txt,font=pill_font,direction='rtl',language='ar')
             pw=(tb[2]-tb[0])+48
             d.rounded_rectangle((760-pw,550,760,591),radius=18,fill=(239,230,210))
             d.text((736,558),pill_txt,font=pill_font,fill=(23,61,51),anchor='ra',direction='rtl',language='ar')
         else:
-            pill_txt=(book.get('prix') or 'ÉDITION PAYANTE').upper() if (book and (book.get('categorie_id')=='payants' or book.get('payant') or book.get('prix'))) else ('MAISON D’ÉDITION · ACCÈS LIBRE' if not book else 'ACCÈS GRATUIT')
+            if book:
+                pill_txt=(book.get('prix') or 'ÉDITION PAYANTE').upper() if (book.get('categorie_id')=='payants' or book.get('payant') or book.get('prix')) else 'ACCÈS GRATUIT'
+            elif en:
+                pill_txt='PUBLISHING HOUSE · FREE ACCESS'
+            else:
+                pill_txt='MAISON D’ÉDITION · ACCÈS LIBRE'
             tb=d.textbbox((0,0),pill_txt,font=pill_font)
             d.rounded_rectangle((65,550,65+(tb[2]-tb[0])+48,591),radius=18,fill=(239,230,210))
             d.text((89,558),pill_txt,font=pill_font,fill=(23,61,51))
@@ -102,7 +128,9 @@ try:
             im.paste(shadow,(x-10,y-10),shadow)
             im.paste(cover,(x,y))
         else:
-            showcase=[books[i] for i in (0,len(books)//2,len(books)-1) if i<len(books)]
+            pool=[b_x for b_x in books if is_arabic_book(b_x)] if ar else books
+            if not pool:pool=books
+            showcase=[pool[i] for i in (0,len(pool)//2,len(pool)-1) if i<len(pool)]
             positions=[(835,145,210,330),(1015,105,220,350),(925,215,225,360)]
             for b_item,(px,py,mw,mh) in zip(showcase,positions):
                 c=Image.open(ROOT/b_item['cover']).convert('RGB')
@@ -113,9 +141,10 @@ try:
                 im.paste(c,(px,py))
         return im
     for b in books:og_image(b).save(ROOT/'assets/img/partage'/f"{b['slug']}.jpg",quality=88,optimize=True)
-    home_og=og_image()
-    home_og.save(ROOT/'assets/img/partage/institut-excellence.jpg',quality=89,optimize=True)
-    home_og.save(ROOT/'assets/img/partage/institut-excellence.png',optimize=True)
+    for hl,fname in [('fr','institut-excellence'),('en','institut-excellence-en'),('ar','institut-excellence-ar')]:
+        home_og=og_image(None,hl)
+        home_og.save(ROOT/'assets/img/partage'/f'{fname}.jpg',quality=89,optimize=True)
+        home_og.save(ROOT/'assets/img/partage'/f'{fname}.png',optimize=True)
 except ImportError:
     print('Pillow absent : prévisualisations OpenGraph non régénérées')
 
@@ -124,15 +153,17 @@ ICON='''<svg width="29" height="29" viewBox="0 0 64 64" aria-hidden="true"><g fi
 def absolute(path):
     return SITE_URL+'/'+path.lstrip('/') if SITE_URL else path
 
-def meta(title,description,url,og,lang='fr'):
+def meta(title,description,url,og,lang='fr',alternates=None):
     canonical=f'<link rel="canonical" href="{h(absolute(url))}">' if SITE_URL else ''
     ogurl=f'<meta property="og:url" content="{h(absolute(url))}">' if SITE_URL else ''
+    alt_tags=''.join(f'<link rel="alternate" hreflang="{h(hl)}" href="{h(absolute(ap))}">' for hl,ap in (alternates or [])) if SITE_URL else ''
     img=absolute(og)
     secure=f'<meta property="og:image:secure_url" content="{h(img)}">' if img.startswith('https://') else ''
-    locale='ar_AR' if lang=='ar' else 'fr_FR'
-    site_name='معهد الإحسان لتعليم القرآن' if lang=='ar' else 'Institut de l’Excellence'
+    locale='ar_AR' if lang=='ar' else ('en_US' if lang=='en' else 'fr_FR')
+    site_name='معهد الإحسان لتعليم القرآن' if lang=='ar' else ('Al-Ihsan Institute' if lang=='en' else 'Institut de l’Excellence')
+    is_home=url in ('/','/en/','/ar/')
     return f'''<meta name="description" content="{h(description)}">
-<meta property="og:type" content="{'book' if url!='/' else 'website'}">
+<meta property="og:type" content="{'website' if is_home else 'book'}">
 <meta property="og:locale" content="{locale}">
 <meta property="og:site_name" content="{h(site_name)}">
 <meta property="og:title" content="{h(title)}">
@@ -140,26 +171,45 @@ def meta(title,description,url,og,lang='fr'):
 <meta property="og:image" content="{h(img)}">
 {secure}<meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{h(title)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{h(title)}"><meta name="twitter:description" content="{h(description)}"><meta name="twitter:image" content="{h(img)}"><meta name="twitter:image:alt" content="{h(title)}">
-{canonical}{ogurl}'''
+{canonical}{ogurl}{alt_tags}'''
+
+def lang_switcher(prefix,lang='fr'):
+    def link(code,label,path):
+        cur=' aria-current="page"' if lang==code else ''
+        return f'<a href="{prefix}{path}" lang="{code}" hreflang="{code}"{cur}>{label}</a>'
+    return f'<div class="lang-switch" role="navigation" aria-label="Language / اللغة">{link("fr","FR","index.html")}{link("en","EN","en/index.html")}{link("ar","العربية","ar/index.html")}</div>'
 
 def header(prefix,lang='fr'):
+    sw=lang_switcher(prefix,lang)
     if lang=='ar':
+        home=f'{prefix}ar/index.html'
         return f'''<a class="skip" href="#main">الانتقال إلى المحتوى</a>
-<header class="site-header"><div class="container nav"><a class="brand" href="{prefix}index.html" aria-label="الرئيسية — معهد الإحسان لتعليم القرآن"><span class="brand-mark">{ICON}</span><span><span class="brand-name">معهد الإحسان لتعليم القرآن</span><span class="brand-sub">دار نشر</span></span></a>
-<nav class="nav-links" aria-label="التنقل الرئيسي"><a class="nav-video" href="{prefix}index.html#presentation">الفيديو</a><a href="{prefix}index.html#catalogue">الإصدارات</a><a class="nav-about" href="{prefix}index.html#mission">رسالتنا</a><a class="nav-cta" href="{prefix}index.html#catalogue">اقرأ مجانًا</a></nav></div></header>'''
+<header class="site-header"><div class="container nav"><a class="brand" href="{home}" aria-label="الرئيسية — معهد الإحسان لتعليم القرآن"><span class="brand-mark">{ICON}</span><span><span class="brand-name">معهد الإحسان لتعليم القرآن</span><span class="brand-sub">دار نشر</span></span></a>
+<nav class="nav-links" aria-label="التنقل الرئيسي"><a class="nav-video" href="{home}#presentation">الفيديو</a><a href="{home}#catalogue">الإصدارات</a><a class="nav-about" href="{home}#mission">رسالتنا</a><a class="nav-cta" href="{home}#catalogue">اقرأ مجانًا</a></nav>{sw}</div></header>'''
+    if lang=='en':
+        home=f'{prefix}en/index.html'
+        return f'''<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="container nav"><a class="brand" href="{home}" aria-label="Home — Al-Ihsan Institute"><span class="brand-mark">{ICON}</span><span><span class="brand-name">Al-Ihsan Institute</span><span class="brand-sub">Publishing House</span></span></a>
+<nav class="nav-links" aria-label="Main navigation"><a class="nav-video" href="{home}#presentation">Video</a><a href="{home}#catalogue">Books</a><a class="nav-about" href="{home}#mission">Our mission</a><a class="nav-cta" href="{home}#catalogue">Read for free</a></nav>{sw}</div></header>'''
+    home=f'{prefix}index.html'
     return f'''<a class="skip" href="#main">Aller au contenu</a>
-<header class="site-header"><div class="container nav"><a class="brand" href="{prefix}index.html" aria-label="Accueil — Institut de l’Excellence"><span class="brand-mark">{ICON}</span><span><span class="brand-name">Institut de l’Excellence</span><span class="brand-sub">Maison d’édition</span></span></a>
-<nav class="nav-links" aria-label="Navigation principale"><a class="nav-video" href="{prefix}index.html#presentation">La vidéo</a><a href="{prefix}index.html#catalogue">Les ouvrages</a><a class="nav-about" href="{prefix}index.html#mission">Notre mission</a><a class="nav-cta" href="{prefix}index.html#catalogue">Lire gratuitement</a></nav></div></header>'''
+<header class="site-header"><div class="container nav"><a class="brand" href="{home}" aria-label="Accueil — Institut de l’Excellence"><span class="brand-mark">{ICON}</span><span><span class="brand-name">Institut de l’Excellence</span><span class="brand-sub">Maison d’édition</span></span></a>
+<nav class="nav-links" aria-label="Navigation principale"><a class="nav-video" href="{home}#presentation">La vidéo</a><a href="{home}#catalogue">Les ouvrages</a><a class="nav-about" href="{home}#mission">Notre mission</a><a class="nav-cta" href="{home}#catalogue">Lire gratuitement</a></nav>{sw}</div></header>'''
 
 def footer(prefix,lang='fr'):
     if lang=='ar':
-        return f'''<footer class="footer"><div class="container"><div class="footer-top"><div><a class="brand" href="{prefix}index.html"><span class="brand-mark">{ICON}</span><span><span class="brand-name">معهد الإحسان لتعليم القرآن</span><span class="brand-sub">دار نشر</span></span></a><p class="footer-text">مؤلفات في النقل والتفكر، متاحة للقراءة والتحميل مجانًا.</p></div><nav class="footer-nav" aria-label="روابط التذييل"><a href="{prefix}index.html#catalogue">الفهرس</a><a href="{prefix}index.html#mission">رسالتنا</a><a href="{prefix}index.html#accueil">الرئيسية</a></nav></div><div class="footer-bottom"><span>© 2026 معهد الإحسان لتعليم القرآن · جميع الحقوق محفوظة على المؤلفات.</span><span class="site-visits" data-visit-counter="institut-excellence-v1" data-visit-key="site-visits">زيارات الموقع : <strong data-visit-count>—</strong></span></div></div></footer><div class="toast" id="toast" role="status" aria-live="polite"></div>'''
-    return f'''<footer class="footer"><div class="container"><div class="footer-top"><div><a class="brand" href="{prefix}index.html"><span class="brand-mark">{ICON}</span><span><span class="brand-name">Institut de l’Excellence</span><span class="brand-sub">Maison d’édition</span></span></a><p class="footer-text">Des ouvrages de transmission et de réflexion, proposés en lecture et en téléchargement gratuits.</p></div><nav class="footer-nav" aria-label="Liens de pied de page"><a href="{prefix}index.html#catalogue">Catalogue</a><a href="{prefix}index.html#mission">Notre mission</a><a href="{prefix}index.html#accueil">Accueil</a></nav></div><div class="footer-bottom"><span>© 2026 Institut de l’Excellence · Tous droits réservés sur les ouvrages.</span><span class="site-visits" data-visit-counter="institut-excellence-v1" data-visit-key="site-visits">Visites du site : <strong data-visit-count>—</strong></span></div></div></footer><div class="toast" id="toast" role="status" aria-live="polite"></div>'''
+        home=f'{prefix}ar/index.html'
+        return f'''<footer class="footer"><div class="container"><div class="footer-top"><div><a class="brand" href="{home}"><span class="brand-mark">{ICON}</span><span><span class="brand-name">معهد الإحسان لتعليم القرآن</span><span class="brand-sub">دار نشر</span></span></a><p class="footer-text">مؤلفات في النقل والتفكر، متاحة للقراءة والتحميل مجانًا.</p></div><nav class="footer-nav" aria-label="روابط التذييل"><a href="{home}#catalogue">الفهرس</a><a href="{home}#mission">رسالتنا</a><a href="{home}#accueil">الرئيسية</a></nav></div><div class="footer-bottom"><span>© 2026 معهد الإحسان لتعليم القرآن · جميع الحقوق محفوظة على المؤلفات.</span><span class="site-visits" data-visit-counter="institut-excellence-v1" data-visit-key="site-visits">زيارات الموقع : <strong data-visit-count>—</strong></span></div></div></footer><div class="toast" id="toast" role="status" aria-live="polite"></div>'''
+    if lang=='en':
+        home=f'{prefix}en/index.html'
+        return f'''<footer class="footer"><div class="container"><div class="footer-top"><div><a class="brand" href="{home}"><span class="brand-mark">{ICON}</span><span><span class="brand-name">Al-Ihsan Institute</span><span class="brand-sub">Publishing House</span></span></a><p class="footer-text">Works of transmission and reflection, freely available to read and download.</p></div><nav class="footer-nav" aria-label="Footer links"><a href="{home}#catalogue">Catalogue</a><a href="{home}#mission">Our mission</a><a href="{home}#accueil">Home</a></nav></div><div class="footer-bottom"><span>© 2026 Al-Ihsan Institute · All rights reserved on publications.</span><span class="site-visits" data-visit-counter="institut-excellence-v1" data-visit-key="site-visits">Site visits: <strong data-visit-count>—</strong></span></div></div></footer><div class="toast" id="toast" role="status" aria-live="polite"></div>'''
+    home=f'{prefix}index.html'
+    return f'''<footer class="footer"><div class="container"><div class="footer-top"><div><a class="brand" href="{home}"><span class="brand-mark">{ICON}</span><span><span class="brand-name">Institut de l’Excellence</span><span class="brand-sub">Maison d’édition</span></span></a><p class="footer-text">Des ouvrages de transmission et de réflexion, proposés en lecture et en téléchargement gratuits.</p></div><nav class="footer-nav" aria-label="Liens de pied de page"><a href="{home}#catalogue">Catalogue</a><a href="{home}#mission">Notre mission</a><a href="{home}#accueil">Accueil</a></nav></div><div class="footer-bottom"><span>© 2026 Institut de l’Excellence · Tous droits réservés sur les ouvrages.</span><span class="site-visits" data-visit-counter="institut-excellence-v1" data-visit-key="site-visits">Visites du site : <strong data-visit-count>—</strong></span></div></div></footer><div class="toast" id="toast" role="status" aria-live="polite"></div>'''
 
-def shell(title,description,url,og,content,prefix='',lang='fr'):
-    html_attr='lang="ar" dir="rtl"' if lang=='ar' else 'lang="fr"'
+def shell(title,description,url,og,content,prefix='',lang='fr',alternates=None):
+    html_attr='lang="ar" dir="rtl"' if lang=='ar' else f'lang="{lang}"'
     return f'''<!DOCTYPE html><html {html_attr}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#163b33"><title>{h(title)}</title>
-{meta(title,description,url,og,lang)}
+{meta(title,description,url,og,lang,alternates)}
 <link rel="icon" href="{prefix}assets/img/favicon.svg" type="image/svg+xml"><link rel="manifest" href="{prefix}manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="{prefix}assets/css/style.css"></head><body>{header(prefix,lang)}{content}{footer(prefix,lang)}<script defer src="{prefix}assets/js/main.js"></script></body></html>'''
 
 def format_excerpt(text):
@@ -262,9 +312,9 @@ def extract_yt_info(url):
     is_short='/shorts/' in u.lower()
     return yt_id,('short' if is_short else 'wide')
 
-def card(b):
+def card(b,prefix='',ui_lang='fr'):
     ar=is_arabic_book(b)
-    has_vid=bool(b.get('lien_youtube'))
+    has_vid=bool(b.get('lien_youtube') or b.get('video_mp4'))
     has_audio=bool(safe_audio_meta(b))
     if ar:
         badge=b.get('prix') or 'مدفوع' if is_paid(b) else 'مجاني'
@@ -273,6 +323,13 @@ def card(b):
         alt_txt=f"غلاف كتاب {b['titre']}"
         pages_txt=f"{b['pages']} صفحة · PDF"+(' · 🎧 صوتي' if has_audio else '')+(' · ▶ فيديو' if has_vid else '')
         more_txt='استعراض <span class="arrow" aria-hidden="true">←</span>'
+    elif ui_lang=='en':
+        badge=b.get('prix') or 'Paid' if is_paid(b) else 'Free'
+        dir_attr=' dir="ltr" lang="fr"'
+        aria_lbl=f"Explore {b['titre']}"
+        alt_txt=f"Cover of {b['titre']}"
+        pages_txt=f"{b['pages']} pages · PDF"+(' · 🎧 Audio' if has_audio else '')+(' · ▶ Video' if has_vid else '')
+        more_txt='Explore <span class="arrow" aria-hidden="true">→</span>'
     else:
         badge=b.get('prix') or 'Payant' if is_paid(b) else 'Gratuit'
         dir_attr=''
@@ -281,65 +338,189 @@ def card(b):
         pages_txt=f"{b['pages']} pages · PDF"+(' · 🎧 Audio' if has_audio else '')+(' · ▶ Vidéo' if has_vid else '')
         more_txt='Découvrir <span class="arrow" aria-hidden="true">→</span>'
     audio_kw=' audio livre audio ecoute صوتي استماع' if has_audio else ''
-    return f'''<article class="book-card" data-book data-category="{h(b['categorie_id'])}" data-search="{h(' '.join([b['titre'],b['accroche'],b['description'],b['collection'],b['categorie'],b.get('auteur','')])+audio_kw)}"><a href="livres/{h(b['slug'])}/" class="book-media" aria-label="{h(aria_lbl)}"><img class="book-cover" src="{h(b['cover'])}" alt="{h(alt_txt)}" loading="lazy"><span class="free-pill">{h(badge)}</span></a><div class="book-body"{dir_attr}><span class="book-collection">{h(b['collection'])}</span><h3 class="book-title"><a href="livres/{h(b['slug'])}/">{h(b['titre'])}</a></h3><p class="book-excerpt">{h(format_excerpt(b['accroche']))}</p><div class="book-bottom"><span>{pages_txt}</span><a class="link-arrow" href="livres/{h(b['slug'])}/">{more_txt}</a></div></div></article>'''
+    href=f"{prefix}livres/{h(b['slug'])}/"
+    return f'''<article class="book-card" data-book data-category="{h(b['categorie_id'])}" data-search="{h(' '.join([b['titre'],b['accroche'],b['description'],b['collection'],b['categorie'],b.get('auteur','')])+audio_kw)}"><a href="{href}" class="book-media" aria-label="{h(aria_lbl)}"><img class="book-cover" src="{prefix}{h(b['cover'])}" alt="{h(alt_txt)}" loading="lazy"><span class="free-pill">{h(badge)}</span></a><div class="book-body"{dir_attr}><span class="book-collection">{h(b['collection'])}</span><h3 class="book-title"><a href="{href}">{h(b['titre'])}</a></h3><p class="book-excerpt">{h(format_excerpt(b['accroche']))}</p><div class="book-bottom"><span>{pages_txt}</span><a class="link-arrow" href="{href}">{more_txt}</a></div></div></article>'''
 
-categories=[('tout','Tous les livres'),('histoires','Histoire & biographies'),('priere','Prière & spiritualité'),('education','Éducation'),('coran','Sciences du Coran'),('fiqh','Jurisprudence'),('payants','Livres payants')]
-filters=''.join(f'<button type="button" class="filter-btn" data-filter="{h(key)}" aria-pressed="{str(i==0).lower()}">{h(label)}</button>' for i,(key,label) in enumerate(categories))
-grouped_books=[]
-seen_cats={k for k,_ in categories[1:]}
-for key,label in categories[1:]:
-    cat_books=[b for b in books if b.get('categorie_id')==key]
-    if cat_books:
-        grouped_books.append((key,label,cat_books))
-other_cat_books=[b for b in books if b.get('categorie_id') not in seen_cats]
-if other_cat_books:
-    grouped_books.append(('autres','Autres ouvrages',other_cat_books))
-books_html=''.join(
-    f'<section class="category-group" data-category-group="{h(key)}">'
-    f'<div class="category-header"><h3 class="category-title serif">{h(label)}</h3>'
-    f'<span class="category-count" data-category-count>{len(cat_books)} ouvrage{"s" if len(cat_books)>1 else ""}</span></div>'
-    f'<div class="book-grid">{"".join(card(b) for b in cat_books)}</div></section>'
-    for key,label,cat_books in grouped_books
-)
-hero_books=[books[i] for i in (2,1,3) if i<len(books)] or books[:3]
-hero_imgs=''.join(f'<img class="hero-book {cls}" src="{b["cover"]}" alt="" aria-hidden="true" loading="eager">' for cls,b in zip(['one','two','three'],hero_books))
-latest_books=list(reversed(books[-7:])) if books else []
-def release_card(b,hidden=False):
-    is_ar=any('\u0600'<=c<='\u06ff' for c in b['titre'])
-    dir_attr=' dir="rtl"' if is_ar else ''
-    tab_attr=' tabindex="-1"' if hidden else ''
-    alt_text=f' alt=""' if hidden else f' alt="Couverture de {h(b["titre"])}"'
-    return (
-        f'<a class="release-3d-card" href="livres/{h(b["slug"])}/"{tab_attr}>'
-        f'<span class="release-3d-cover-wrap">'
-        f'<img class="release-3d-cover" src="{h(b["cover"])}"{alt_text} loading="lazy">'
-        f'<span class="release-3d-badge">Nouveau</span>'
-        f'</span>'
-        f'<span class="release-3d-title"{dir_attr}>{h(b["titre"])}</span>'
-        f'</a>'
+CATEGORIES_BY_LANG={
+    'fr':[('tout','Tous les livres'),('histoires','Histoire & biographies'),('priere','Prière & spiritualité'),('education','Éducation'),('coran','Sciences du Coran'),('fiqh','Jurisprudence'),('payants','Livres payants')],
+    'en':[('tout','All books'),('histoires','History & Biographies'),('priere','Prayer & Spirituality'),('education','Education'),('coran','Quranic Sciences'),('fiqh','Jurisprudence'),('payants','Paid Editions')],
+    'ar':[('tout','جميع الكتب'),('histoires','التاريخ والسير'),('priere','العبادة والتزكية'),('education','التربية والتعليم'),('coran','علوم القرآن والقراءات'),('fiqh','الفقه وأصوله'),('payants','إصدارات مدفوعة')],
+}
+OTHER_CAT_LABEL={'fr':'Autres ouvrages','en':'Other books','ar':'إصدارات أخرى'}
+HOME_ALTERNATES=[('fr','/'),('en','/en/'),('ar','/ar/'),('x-default','/')]
+
+def build_home(lang):
+    prefix='' if lang=='fr' else '../'
+    page_books=[b for b in books if is_arabic_book(b)] if lang=='ar' else books
+    n=len(page_books)
+    cats=CATEGORIES_BY_LANG[lang]
+    seen_cats={k for k,_ in cats[1:]}
+    grouped_books=[]
+    for key,label in cats[1:]:
+        cat_books=[b for b in page_books if b.get('categorie_id')==key]
+        if cat_books:
+            grouped_books.append((key,label,cat_books))
+    other_cat_books=[b for b in page_books if b.get('categorie_id') not in seen_cats]
+    if other_cat_books:
+        grouped_books.append(('autres',OTHER_CAT_LABEL[lang],other_cat_books))
+    active_filter_cats=[cats[0]]+[(k,l) for k,l in cats[1:] if any(g[0]==k for g in grouped_books)]
+    filters=''.join(f'<button type="button" class="filter-btn" data-filter="{h(key)}" aria-pressed="{str(i==0).lower()}">{h(label)}</button>' for i,(key,label) in enumerate(active_filter_cats))
+    def fmt_cat_count(c):
+        if lang=='ar':return f'{c} {"كتب" if c>1 else "كتاب"}'
+        if lang=='en':return f'{c} book{"s" if c>1 else ""}'
+        return f'{c} ouvrage{"s" if c>1 else ""}'
+    books_html=''.join(
+        f'<section class="category-group" data-category-group="{h(key)}">'
+        f'<div class="category-header"><h3 class="category-title serif">{h(label)}</h3>'
+        f'<span class="category-count" data-category-count>{fmt_cat_count(len(cat_books))}</span></div>'
+        f'<div class="book-grid">{"".join(card(b,prefix,lang) for b in cat_books)}</div></section>'
+        for key,label,cat_books in grouped_books
     )
-releases_primary=''.join(release_card(b,False) for b in latest_books)
-releases_clone=''.join(release_card(b,True) for b in latest_books)
-releases_section=(
-    f'<section class="new-releases" aria-label="Nouveautés de l’Institut">'
-    f'<div class="container new-releases-head">'
-    f'<span class="eyebrow">✦ Nouveautés · {len(latest_books)} dernières parutions</span>'
-    f'<span class="new-releases-sub">Survolez pour mettre en pause · Cliquez pour découvrir</span>'
-    f'</div>'
-    f'<div class="marquee-3d"><div class="marquee-track">'
-    f'<div class="marquee-group">{releases_primary}</div>'
-    f'<div class="marquee-group" aria-hidden="true">{releases_clone}</div>'
-    f'</div></div></section>'
-) if latest_books else ''
-home_wa_text=quote(f"Institut de l’Excellence — Maison d’édition : ouvrages de spiritualité, sciences du Coran, fiqh, histoire et éducation en accès libre {absolute('/')}" if SITE_URL else "Institut de l’Excellence — Maison d’édition")
-video_wa_text=quote(f"« Iqra’ — Lis ! » Découvrez en 3 minutes les 55 ouvrages de l’Institut de l’Excellence (accès gratuit en PDF & éditions papier) : {absolute('/#presentation')}" if SITE_URL else "« Iqra’ — Lis ! » Présentation vidéo — Institut de l’Excellence")
-home_content=f'''<main id="main"><section class="hero" id="accueil"><div class="container hero-grid"><div><span class="eyebrow">Maison d’édition · Accès libre</span><h1 class="serif">Le savoir se <em>transmet.</em><br>Il se partage.</h1><p class="hero-copy">Maison d’édition de l’Institut de l’Excellence : des livres de spiritualité, sciences du Coran, fiqh, histoire et éducation conçus pour comprendre, apprendre et progresser.</p><div class="hero-actions"><a class="btn btn-primary" href="#catalogue">Explorer les ouvrages <span aria-hidden="true">↗</span></a><a class="btn btn-video-hero" href="#presentation" data-play-promo><span class="play-dot" aria-hidden="true">▶</span> Voir la vidéo (3 min)</a><a class="btn btn-outline" href="#mission">Découvrir l’Institut</a></div><div class="hero-notes"><span><span class="mini-check" aria-hidden="true">✦</span> Lecture libre</span><span><span class="mini-check" aria-hidden="true">✦</span> PDF gratuits</span><span><span class="mini-check" aria-hidden="true">✦</span> Sans inscription</span></div></div><div class="hero-art" aria-label="Sélection de couvertures de nos livres">{hero_imgs}<div class="hero-seal"><span aria-hidden="true">✦</span> {len(books)} ouvrages à découvrir</div></div></div></section>
+    if lang=='ar':
+        hero_books=list(reversed(page_books[-3:])) if len(page_books)>=3 else page_books[:3]
+    else:
+        hero_books=[page_books[i] for i in (2,1,3) if i<len(page_books)] or page_books[:3]
+    hero_imgs=''.join(f'<img class="hero-book {cls}" src="{prefix}{h(b["cover"])}" alt="" aria-hidden="true" loading="eager">' for cls,b in zip(['one','two','three'],hero_books))
+    latest_books=list(reversed(page_books[-7:])) if page_books else []
+    new_badge='جديد' if lang=='ar' else ('New' if lang=='en' else 'Nouveau')
+    def release_card(b,hidden=False):
+        is_ar_t=any('\u0600'<=c<='\u06ff' for c in b['titre'])
+        dir_attr=' dir="rtl"' if is_ar_t else ' dir="ltr"'
+        tab_attr=' tabindex="-1"' if hidden else ''
+        if hidden:
+            alt_text=' alt=""'
+        elif lang=='ar':
+            alt_text=f' alt="غلاف كتاب {h(b["titre"])}"'
+        elif lang=='en':
+            alt_text=f' alt="Cover of {h(b["titre"])}"'
+        else:
+            alt_text=f' alt="Couverture de {h(b["titre"])}"'
+        return (
+            f'<a class="release-3d-card" href="{prefix}livres/{h(b["slug"])}/"{tab_attr}>'
+            f'<span class="release-3d-cover-wrap">'
+            f'<img class="release-3d-cover" src="{prefix}{h(b["cover"])}"{alt_text} loading="lazy">'
+            f'<span class="release-3d-badge">{new_badge}</span>'
+            f'</span>'
+            f'<span class="release-3d-title"{dir_attr}>{h(b["titre"])}</span>'
+            f'</a>'
+        )
+    releases_primary=''.join(release_card(b,False) for b in latest_books)
+    releases_clone=''.join(release_card(b,True) for b in latest_books)
+    if lang=='ar':
+        t={
+            'url':'/ar/','og':'assets/img/partage/institut-excellence-ar.jpg','out':ROOT/'ar'/'index.html',
+            'page_title':'معهد الإحسان لتعليم القرآن — دار نشر | علوم القرآن والقراءات والتزكية',
+            'page_desc':'دار نشر معهد الإحسان لتعليم القرآن: كتب في علوم القرآن والقراءات والآداب والتزكية متاحة للقراءة والتحميل مجانًا بصيغة PDF.',
+            'hero_eyebrow':'دار نشر · وصول مجاني',
+            'hero_h1':'العلم <em>يُنقل</em> ويُورَث.<br>والكتاب يُشارك.',
+            'hero_copy':'دار نشر معهد الإحسان لتعليم القرآن: إصدارات في علوم القرآن والقراءات والآداب والتزكية صيغت بعناية للفهم والتعلم والارتقاء.',
+            'hero_cta1':'تصفّح الإصدارات','hero_arrow':'↙','hero_cta2':'شاهد الفيديو (3 دقائق)','hero_cta3':'رسالة المعهد',
+            'note1':'قراءة حرة','note2':'ملفات PDF مجانية','note3':'بدون تسجيل',
+            'hero_art_lbl':'مختارات من أغلفة إصداراتنا',
+            'hero_seal':f'{n} {"كتب متاحة" if n>1 else "كتاب متاح"}',
+            'rel_aria':'أحدث إصدارات المعهد','rel_eyebrow':f'✦ أحدث الإصدارات · آخر {len(latest_books)} كتب','rel_sub':'مرّر المؤشر للإيقاف المؤقت · انقر لاستعراض الكتاب',
+            'vid_eyebrow':'فيديو تعريفي · 3 دقائق','vid_h2':'لماذا نعود إلى <em>القراءة</em> اليوم؟',
+            'vid_lead':f'كانت أول كلمة نزلت «اقرأ!». أمام ضجيج الشاشات وهجر الكتاب، تعرّف في ثلاث دقائق على روح دار النشر لدينا ومحاورنا الستة عبر {len(books)} إصدارًا.',
+            'vid_p1':'تعليق صوتي باللغة الفرنسية مع ترجمة مدمجة (بدون موسيقى)','vid_p2':'عرض مرئي للمجموعات الست في الفهرس','vid_p3':'تنسيق تلقائي مناسب (16:9 للحاسوب · 9:16 للهاتف)',
+            'vid_btn':'تشغيل الفيديو (03:00)','vid_wa':'مشاركة عبر واتساب','vid_stats':'تمت مشاهدته','vid_stats_end':'مرة · تحميل عند الطلب (بدون ملفات تعريف ارتباط)',
+            'vid_facade_lbl':'تشغيل الفيديو التعريفي: لماذا نعود إلى القراءة (3 دقائق)','vid_alt':'معاينة الفيديو: اقرأ باسم ربك — عرض إصدارات المعهد',
+            'vid_ov_title':'استمع إلى نداء القراءة','vid_ov_sub':'03:00 · تعليق صوتي فرنسي مع ترجمة · بدون موسيقى','vid_noscript':'تشغيل الفيديو التعريفي (MP4، 3 دقائق)',
+            'cat_eyebrow':'مكتبتنا العربية','cat_h2':'إصدارات المعهد باللغة العربية','cat_intro':'مؤلفات عربية في علوم القرآن والقراءات والتزكية والأخلاق، متاحة للقراءة والتحميل مجانًا.',
+            'filter_aria':'تصفية الكتب حسب التصنيف','search_sr':'ابحث عن كتاب','search_ph':'ابحث عن كتاب…',
+            'results_init':f'{n} {"كتب معروضة" if n>1 else "كتاب معروض"}',
+            'empty1':'لا يوجد كتاب يطابق هذا البحث.','empty2':'جرّب كلمة أخرى أو اختر «جميع الكتب».',
+            'mis_eyebrow':'رسالة المعهد','mis_quote':'نشر كتب تجعل العلم <em>أوضح، وأقرب، وأنفع.</em>',
+            'mis_p1':'<strong>منهجنا التحريري:</strong> قراءة ميسّرة دون تفريط في الدقة العلمية، وإخراج متقن، ومراجع تعين على التعمّق.','mis_p2':'تُقدّم الإصدارات للقراءة والتحميل مجانًا، مع حفظ حقوق النشر والملكية لكل مؤلّف.',
+            'step1':'تعليم ميسّر','step2':'مصادر ومراجع موثّقة','step3':'نشر حر ومجاني',
+            'pro_eyebrow':'مكتبة مفتوحة للجميع','pro_h2':'كتاب واحد قد يصنع الفارق.','pro_p':'اختر عنوانًا، واقرأه مباشرة، أو حمّل نسخة PDF، أو شارك المعهد مع غيرك.',
+            'pro_cta':'تصفّح الفهرس',
+            'wa_home':quote(f"معهد الإحسان لتعليم القرآن — دار نشر: كتب في علوم القرآن والقراءات والتزكية مجانًا {absolute('/ar/')}" if SITE_URL else "معهد الإحسان لتعليم القرآن — دار نشر"),
+            'wa_vid':quote(f"«اقرأ!» تعرّف في 3 دقائق على إصدارات المعهد ({len(books)} كتابًا مجانًا بصيغة PDF): {absolute('/ar/#presentation')}" if SITE_URL else "فيديو تعريفي — معهد الإحسان لتعليم القرآن"),
+        }
+    elif lang=='en':
+        t={
+            'url':'/en/','og':'assets/img/partage/institut-excellence-en.jpg','out':ROOT/'en'/'index.html',
+            'page_title':'Al-Ihsan Institute — Publishing House | Quranic Sciences, Spirituality & History',
+            'page_desc':'Al-Ihsan Institute Publishing House: books on spirituality, Quranic sciences, fiqh, history, biographies, education and calligraphy, free to read and download as PDF.',
+            'hero_eyebrow':'Publishing House · Free Access',
+            'hero_h1':'Knowledge to <em>transmit.</em><br>Books to share.',
+            'hero_copy':'Al-Ihsan Institute Publishing House: books on spirituality, Quranic sciences, fiqh, history and education crafted to help you understand, learn and grow.',
+            'hero_cta1':'Explore the books','hero_arrow':'↗','hero_cta2':'Watch video (3 min)','hero_cta3':'Our mission',
+            'note1':'Free reading','note2':'Free PDFs','note3':'No sign-up',
+            'hero_art_lbl':'Selected covers from our catalogue',
+            'hero_seal':f'{n} book{"s" if n>1 else ""} to discover',
+            'rel_aria':'New releases from the Institute','rel_eyebrow':f'✦ New releases · Latest {len(latest_books)} books','rel_sub':'Hover to pause · Click to explore',
+            'vid_eyebrow':'Video manifesto · 3 minutes','vid_h2':'Why reconnect with <em>reading</em> today?',
+            'vid_lead':f'The very first revealed word was “Iqra’ — Read!”. Amid the noise of screens, discover in three minutes the spirit of our publishing house and the 6 main themes across our {n} books.',
+            'vid_p1':'French voice-over &amp; embedded subtitles (no music)','vid_p2':'Animated presentation of the 6 catalogue collections','vid_p3':'Auto-adapted format (16:9 desktop · 9:16 mobile)',
+            'vid_btn':'Play video (03:00)','vid_wa':'Share on WhatsApp','vid_stats':'Already','vid_stats_end':'views · Load on demand (0 cookies)',
+            'vid_facade_lbl':'Play presentation video: Why reconnect with reading (3 minutes)','vid_alt':'Video preview: Read in the name of your Lord — Al-Ihsan Institute books',
+            'vid_ov_title':'Watch the call to reading','vid_ov_sub':'03:00 · French voice-over &amp; subtitles · No music','vid_noscript':'Play presentation video (MP4, 3 min)',
+            'cat_eyebrow':'Our library','cat_h2':'Books of Al-Ihsan Institute','cat_intro':'Works of transmission, pedagogy and reflection, free to read online or download as PDF (in their original French or Arabic edition).',
+            'filter_aria':'Filter books by category','search_sr':'Search for a book','search_ph':'Search a book…',
+            'results_init':f'{n} book{"s" if n>1 else ""} shown',
+            'empty1':'No books match this search.','empty2':'Try another keyword or select “All books”.',
+            'mis_eyebrow':'Our vocation','mis_quote':'Publishing books that make knowledge <em>clearer, closer and more useful.</em>',
+            'mis_p1':'<strong>Our editorial line:</strong> accessible reading without compromising rigor, careful design, and references to go further.','mis_p2':'Publications are offered free to read and download. Free access does not waive copyright: each work retains its terms and attributions.',
+            'step1':'Accessible pedagogy','step2':'Reliable sources & references','step3':'Free transmission',
+            'pro_eyebrow':'An open library','pro_h2':'One book can make the difference.','pro_p':'Pick a title, read it online, download its PDF, or share Al-Ihsan Institute with others.',
+            'pro_cta':'Browse catalogue',
+            'wa_home':quote(f"Al-Ihsan Institute — Publishing House: free books on spirituality, Quranic sciences, fiqh, history and education {absolute('/en/')}" if SITE_URL else "Al-Ihsan Institute — Publishing House"),
+            'wa_vid':quote(f"“Iqra’ — Read!” Discover in 3 minutes the {n} books of Al-Ihsan Institute (free PDFs): {absolute('/en/#presentation')}" if SITE_URL else "“Iqra’ — Read!” Video presentation — Al-Ihsan Institute"),
+        }
+    else:
+        t={
+            'url':'/','og':'assets/img/partage/institut-excellence.jpg','out':ROOT/'index.html',
+            'page_title':'Institut de l’Excellence — Maison d’édition | Savoirs, spiritualité & histoire',
+            'page_desc':'Maison d’édition de l’Institut de l’Excellence : ouvrages de spiritualité, sciences du Coran, fiqh, histoire, biographies, éducation et calligraphie en lecture libre et éditions PDF.',
+            'hero_eyebrow':'Maison d’édition · Accès libre',
+            'hero_h1':'Le savoir se <em>transmet.</em><br>Il se partage.',
+            'hero_copy':'Maison d’édition de l’Institut de l’Excellence : des livres de spiritualité, sciences du Coran, fiqh, histoire et éducation conçus pour comprendre, apprendre et progresser.',
+            'hero_cta1':'Explorer les ouvrages','hero_arrow':'↗','hero_cta2':'Voir la vidéo (3 min)','hero_cta3':'Découvrir l’Institut',
+            'note1':'Lecture libre','note2':'PDF gratuits','note3':'Sans inscription',
+            'hero_art_lbl':'Sélection de couvertures de nos livres',
+            'hero_seal':f'{n} ouvrages à découvrir',
+            'rel_aria':'Nouveautés de l’Institut','rel_eyebrow':f'✦ Nouveautés · {len(latest_books)} dernières parutions','rel_sub':'Survolez pour mettre en pause · Cliquez pour découvrir',
+            'vid_eyebrow':'Manifeste vidéo · 3 minutes','vid_h2':'Pourquoi renouer avec <em>la lecture</em> aujourd’hui ?',
+            'vid_lead':f'Le tout premier mot révélé fut « Iqra’ — Lis ! ». Face au tumulte des écrans et au délaissement du livre, découvrez en trois minutes l’esprit de notre maison d’édition et les 6 grandes thématiques de nos {n} ouvrages.',
+            'vid_p1':'Voix off française &amp; sous-titres intégrés (sans musique)','vid_p2':'Présentation animée des 6 collections du catalogue','vid_p3':'Format adapté automatiquement (16:9 PC · 9:16 mobile)',
+            'vid_btn':'Lancer la vidéo (03:00)','vid_wa':'Partager sur WhatsApp','vid_stats':'Déjà','vid_stats_end':'visionnages · Chargement à la demande (0 cookie)',
+            'vid_facade_lbl':'Lancer la vidéo de présentation : Pourquoi renouer avec la lecture (3 minutes)','vid_alt':'Aperçu de la vidéo : Lis, au nom de ton Seigneur — Présentation des ouvrages de l’Institut de l’Excellence',
+            'vid_ov_title':'Écouter l’appel à la lecture','vid_ov_sub':'03:00 · Voix off &amp; sous-titres · Sans musique','vid_noscript':'Lire la vidéo de présentation (MP4, 3 min)',
+            'cat_eyebrow':'Notre bibliothèque','cat_h2':'Les ouvrages de l’Institut','cat_intro':'Des textes de transmission, de pédagogie et de réflexion, à consulter ou à conserver gratuitement.',
+            'filter_aria':'Filtrer les livres par catégorie','search_sr':'Rechercher un ouvrage','search_ph':'Rechercher un livre…',
+            'results_init':f'{n} ouvrages affichés',
+            'empty1':'Aucun livre ne correspond à cette recherche.','empty2':'Essayez un autre mot ou sélectionnez « Tous les livres ».',
+            'mis_eyebrow':'La vocation de l’Institut','mis_quote':'Éditer des livres qui rendent les savoirs <em>plus clairs, plus proches et plus utiles.</em>',
+            'mis_p1':'<strong>Notre ligne éditoriale :</strong> une lecture accessible sans renoncer à la rigueur, une présentation soignée et des références permettant d’aller plus loin.','mis_p2':'Les publications sont offertes en lecture et au téléchargement. La gratuité ne supprime pas les droits d’auteur : chaque ouvrage conserve ses mentions et ses conditions d’utilisation.',
+            'step1':'Pédagogie accessible','step2':'Sources & références','step3':'Transmission libre',
+            'pro_eyebrow':'Une bibliothèque ouverte','pro_h2':'Un livre peut faire la différence.','pro_p':'Choisissez un titre, lisez-le en ligne, téléchargez son PDF ou partagez l’Institut.',
+            'pro_cta':'Consulter le catalogue',
+            'wa_home':quote(f"Institut de l’Excellence — Maison d’édition : ouvrages de spiritualité, sciences du Coran, fiqh, histoire et éducation en accès libre {absolute('/')}" if SITE_URL else "Institut de l’Excellence — Maison d’édition"),
+            'wa_vid':quote(f"« Iqra’ — Lis ! » Découvrez en 3 minutes les {n} ouvrages de l’Institut de l’Excellence (accès gratuit en PDF & éditions papier) : {absolute('/#presentation')}" if SITE_URL else "« Iqra’ — Lis ! » Présentation vidéo — Institut de l’Excellence"),
+        }
+    releases_section=(
+        f'<section class="new-releases" aria-label="{h(t["rel_aria"])}">'
+        f'<div class="container new-releases-head">'
+        f'<span class="eyebrow">{t["rel_eyebrow"]}</span>'
+        f'<span class="new-releases-sub">{t["rel_sub"]}</span>'
+        f'</div>'
+        f'<div class="marquee-3d"><div class="marquee-track">'
+        f'<div class="marquee-group">{releases_primary}</div>'
+        f'<div class="marquee-group" aria-hidden="true">{releases_clone}</div>'
+        f'</div></div></section>'
+    ) if latest_books else ''
+    content=f'''<main id="main"><section class="hero" id="accueil"><div class="container hero-grid"><div><span class="eyebrow">{t['hero_eyebrow']}</span><h1 class="serif">{t['hero_h1']}</h1><p class="hero-copy">{t['hero_copy']}</p><div class="hero-actions"><a class="btn btn-primary" href="#catalogue">{t['hero_cta1']} <span aria-hidden="true">{t['hero_arrow']}</span></a><a class="btn btn-video-hero" href="#presentation" data-play-promo><span class="play-dot" aria-hidden="true">▶</span> {t['hero_cta2']}</a><a class="btn btn-outline" href="#mission">{t['hero_cta3']}</a></div><div class="hero-notes"><span><span class="mini-check" aria-hidden="true">✦</span> {t['note1']}</span><span><span class="mini-check" aria-hidden="true">✦</span> {t['note2']}</span><span><span class="mini-check" aria-hidden="true">✦</span> {t['note3']}</span></div></div><div class="hero-art" aria-label="{h(t['hero_art_lbl'])}">{hero_imgs}<div class="hero-seal"><span aria-hidden="true">✦</span> {t['hero_seal']}</div></div></div></section>
 {releases_section}
-<section class="section video-showcase" id="presentation"><div class="container video-grid"><div class="video-copy"><span class="eyebrow">Manifeste vidéo · 3 minutes</span><h2 class="serif">Pourquoi renouer avec <em>la lecture</em> aujourd’hui ?</h2><p class="video-lead">Le tout premier mot révélé fut « Iqra’ — Lis ! ». Face au tumulte des écrans et au délaissement du livre, découvrez en trois minutes l’esprit de notre maison d’édition et les 6 grandes thématiques de nos {len(books)} ouvrages.</p><ul class="video-points"><li><span aria-hidden="true">✦</span> Voix off française &amp; sous-titres intégrés (sans musique)</li><li><span aria-hidden="true">✦</span> Présentation animée des 6 collections du catalogue</li><li><span aria-hidden="true">✦</span> Format adapté automatiquement (16:9 PC · 9:16 mobile)</li></ul><div class="video-actions"><button type="button" class="btn btn-gold" data-play-promo><span aria-hidden="true">▶</span> Lancer la vidéo (03:00)</button><a class="btn btn-ghost-light" href="https://wa.me/?text={video_wa_text}" target="_blank" rel="noopener">Partager sur WhatsApp</a></div><p class="video-stats" data-video-counter="promo-appel-lecture" data-video-ns="institut-excellence-v1"><span aria-hidden="true">◈</span> Déjà <strong data-video-count>—</strong> visionnages · Chargement à la demande (0 cookie)</p></div><div class="video-stage" data-promo-stage data-src-desktop="assets/video/appel-lecture-16x9.mp4" data-src-mobile="assets/video/appel-lecture-9x16.mp4" data-poster-desktop="assets/video/poster-16x9.webp" data-poster-mobile="assets/video/poster-9x16.webp"><button type="button" class="video-facade" data-promo-trigger aria-label="Lancer la vidéo de présentation : Pourquoi renouer avec la lecture (3 minutes)"><picture><source media="(max-width: 680px)" srcset="assets/video/poster-9x16.webp"><img src="assets/video/poster-16x9.webp" alt="Aperçu de la vidéo : Lis, au nom de ton Seigneur — Présentation des ouvrages de l’Institut de l’Excellence" loading="lazy"></picture><span class="video-play-overlay"><span class="video-play-circle" aria-hidden="true">▶</span><span class="video-play-text"><strong>Écouter l’appel à la lecture</strong><span>03:00 · Voix off &amp; sous-titres · Sans musique</span></span></span></button><video class="video-player" data-promo-video controls playsinline preload="none" hidden></video><noscript><p class="video-noscript"><a href="assets/video/appel-lecture-16x9.mp4">Lire la vidéo de présentation (MP4, 3 min)</a></p></noscript></div></div></section>
-<section class="section catalogue" id="catalogue"><div class="container"><div class="section-header"><div><span class="eyebrow">Notre bibliothèque</span><h2 class="serif">Les ouvrages de l’Institut</h2></div><p class="section-intro">Des textes de transmission, de pédagogie et de réflexion, à consulter ou à conserver gratuitement.</p></div><div class="toolbar"><div class="filters" role="group" aria-label="Filtrer les livres par catégorie">{filters}</div><label class="search" for="book-search"><span aria-hidden="true">⌕</span><span class="sr-only">Rechercher un ouvrage</span><input id="book-search" type="search" placeholder="Rechercher un livre…" autocomplete="off"></label></div><p class="results-count" id="results-count" role="status" aria-live="polite">{len(books)} ouvrages affichés</p><div class="category-groups" id="books">{books_html}</div><div class="empty-state" id="empty-results"><p>Aucun livre ne correspond à cette recherche.</p><p>Essayez un autre mot ou sélectionnez « Tous les livres ».</p></div></div></section>
-<section class="section mission" id="mission"><div class="container"><div class="mission-grid"><div><span class="eyebrow">La vocation de l’Institut</span><blockquote>Éditer des livres qui rendent les savoirs <em>plus clairs, plus proches et plus utiles.</em></blockquote></div><div class="mission-copy"><p><strong>Notre ligne éditoriale :</strong> une lecture accessible sans renoncer à la rigueur, une présentation soignée et des références permettant d’aller plus loin.</p><p>Les publications sont offertes en lecture et au téléchargement. La gratuité ne supprime pas les droits d’auteur : chaque ouvrage conserve ses mentions et ses conditions d’utilisation.</p></div></div><div class="steps"><div class="step"><span class="step-symbol" aria-hidden="true">✧</span> Pédagogie accessible</div><div class="step"><span class="step-symbol" aria-hidden="true">◈</span> Sources & références</div><div class="step"><span class="step-symbol" aria-hidden="true">⌁</span> Transmission libre</div></div></div></section>
-<section class="promise"><div class="container promise-grid"><div><span class="eyebrow">Une bibliothèque ouverte</span><h2>Un livre peut faire la différence.</h2><p>Choisissez un titre, lisez-le en ligne, téléchargez son PDF ou partagez l’Institut.</p></div><div class="hero-actions"><a class="btn" href="#catalogue">Consulter le catalogue <span aria-hidden="true">↗</span></a><a class="btn btn-outline" href="https://wa.me/?text={home_wa_text}" target="_blank" rel="noopener">Partager sur WhatsApp</a></div></div></section></main>'''
-(ROOT/'index.html').write_text(shell('Institut de l’Excellence — Maison d’édition | Savoirs, spiritualité & histoire','Maison d’édition de l’Institut de l’Excellence : ouvrages de spiritualité, sciences du Coran, fiqh, histoire, biographies, éducation et calligraphie en lecture libre et éditions PDF.','/','assets/img/partage/institut-excellence.jpg',home_content),encoding='utf-8')
+<section class="section video-showcase" id="presentation"><div class="container video-grid"><div class="video-copy"><span class="eyebrow">{t['vid_eyebrow']}</span><h2 class="serif">{t['vid_h2']}</h2><p class="video-lead">{t['vid_lead']}</p><ul class="video-points"><li><span aria-hidden="true">✦</span> {t['vid_p1']}</li><li><span aria-hidden="true">✦</span> {t['vid_p2']}</li><li><span aria-hidden="true">✦</span> {t['vid_p3']}</li></ul><div class="video-actions"><button type="button" class="btn btn-gold" data-play-promo><span aria-hidden="true">▶</span> {t['vid_btn']}</button><a class="btn btn-ghost-light" href="https://wa.me/?text={t['wa_vid']}" target="_blank" rel="noopener">{t['vid_wa']}</a></div><p class="video-stats" data-video-counter="promo-appel-lecture" data-video-ns="institut-excellence-v1"><span aria-hidden="true">◈</span> {t['vid_stats']} <strong data-video-count>—</strong> {t['vid_stats_end']}</p></div><div class="video-stage" data-promo-stage data-src-desktop="{prefix}assets/video/appel-lecture-16x9.mp4" data-src-mobile="{prefix}assets/video/appel-lecture-9x16.mp4" data-poster-desktop="{prefix}assets/video/poster-16x9.webp" data-poster-mobile="{prefix}assets/video/poster-9x16.webp"><button type="button" class="video-facade" data-promo-trigger aria-label="{h(t['vid_facade_lbl'])}"><picture><source media="(max-width: 680px)" srcset="{prefix}assets/video/poster-9x16.webp"><img src="{prefix}assets/video/poster-16x9.webp" alt="{h(t['vid_alt'])}" loading="lazy"></picture><span class="video-play-overlay"><span class="video-play-circle" aria-hidden="true">▶</span><span class="video-play-text"><strong>{t['vid_ov_title']}</strong><span>{t['vid_ov_sub']}</span></span></span></button><video class="video-player" data-promo-video controls playsinline preload="none" hidden></video><noscript><p class="video-noscript"><a href="{prefix}assets/video/appel-lecture-16x9.mp4">{t['vid_noscript']}</a></p></noscript></div></div></section>
+<section class="section catalogue" id="catalogue"><div class="container"><div class="section-header"><div><span class="eyebrow">{t['cat_eyebrow']}</span><h2 class="serif">{t['cat_h2']}</h2></div><p class="section-intro">{t['cat_intro']}</p></div><div class="toolbar"><div class="filters" role="group" aria-label="{h(t['filter_aria'])}">{filters}</div><label class="search" for="book-search"><span aria-hidden="true">⌕</span><span class="sr-only">{t['search_sr']}</span><input id="book-search" type="search" placeholder="{h(t['search_ph'])}" autocomplete="off"></label></div><p class="results-count" id="results-count" role="status" aria-live="polite">{t['results_init']}</p><div class="category-groups" id="books">{books_html}</div><div class="empty-state" id="empty-results"><p>{t['empty1']}</p><p>{t['empty2']}</p></div></div></section>
+<section class="section mission" id="mission"><div class="container"><div class="mission-grid"><div><span class="eyebrow">{t['mis_eyebrow']}</span><blockquote>{t['mis_quote']}</blockquote></div><div class="mission-copy"><p>{t['mis_p1']}</p><p>{t['mis_p2']}</p></div></div><div class="steps"><div class="step"><span class="step-symbol" aria-hidden="true">✧</span> {t['step1']}</div><div class="step"><span class="step-symbol" aria-hidden="true">◈</span> {t['step2']}</div><div class="step"><span class="step-symbol" aria-hidden="true">⌁</span> {t['step3']}</div></div></div></section>
+<section class="promise"><div class="container promise-grid"><div><span class="eyebrow">{t['pro_eyebrow']}</span><h2>{t['pro_h2']}</h2><p>{t['pro_p']}</p></div><div class="hero-actions"><a class="btn" href="#catalogue">{t['pro_cta']} <span aria-hidden="true">{t['hero_arrow']}</span></a><a class="btn btn-outline" href="https://wa.me/?text={t['wa_home']}" target="_blank" rel="noopener">{t['vid_wa']}</a></div></div></section></main>'''
+    t['out'].parent.mkdir(parents=True,exist_ok=True)
+    t['out'].write_text(shell(t['page_title'],t['page_desc'],t['url'],t['og'],content,prefix,lang,HOME_ALTERNATES),encoding='utf-8')
+
+for hl in ('fr','en','ar'):
+    build_home(hl)
 
 for b in books:
     slug=b['slug'];prefix='../../'
@@ -379,7 +560,7 @@ for b in books:
             action_btns=f'<a class="btn btn-primary" href="{prefix}{h(b["pdf"])}" target="_blank" rel="noopener" data-dl-trigger="{h(slug)}">اقرأ مجانًا <span aria-hidden="true">↗</span></a>{audio_btn}<a class="btn btn-outline" href="{prefix}{h(b["pdf"])}" download="{h(slug)}.pdf" data-dl-trigger="{h(slug)}">↓ تحميل PDF</a>{amazon_btn}{yt_btn}'
             note_txt='لا يتطلب تسجيلًا ولا دفعًا. العمل محمي بحقوق النشر.'
             dl_meta=f'<span data-dl-counter="{h(slug)}" data-dl-ns="institut-excellence-v1"><strong data-dl-count>—</strong> تحميل</span>'
-        details=f'''<main id="main"><section class="detail"><div class="container"><a class="back-link" href="../../index.html#catalogue"><span aria-hidden="true">→</span> العودة إلى الفهرس</a><div class="detail-grid"><div class="detail-image"><img src="{prefix}{h(b['cover'])}" alt="غلاف كتاب {h(b['titre'])}"></div><div class="detail-info"><span class="eyebrow">{h(b['collection'])}</span><h1 class="detail-title">{h(b['titre'])}</h1><p class="detail-lead">{h(b['accroche'])}</p><p class="detail-description">{h(b['description'])}</p><div class="detail-meta">{price_meta}{author_meta}<span>{b['pages']} صفحة</span><span>{h(b['date'])}</span><span>PDF</span>{dl_meta}</div><div class="detail-actions">{action_btns}<a class="btn btn-outline" href="https://wa.me/?text={wa_text}" target="_blank" rel="noopener">واتساب</a><button type="button" class="btn btn-outline" data-share data-title="{h(b['titre'])}">مشاركة</button></div><p class="detail-note">{note_txt}</p></div></div>{audio_section}{yt_section}</div></section><section class="other-books"><div class="container"><span class="eyebrow">تصفّح المزيد</span><h2>إصدارات أخرى للقراءة</h2><div class="other-grid">{other_html}</div></div></section></main>'''
+        details=f'''<main id="main"><section class="detail"><div class="container"><a class="back-link" href="../../ar/index.html#catalogue"><span aria-hidden="true">→</span> العودة إلى الفهرس</a><div class="detail-grid"><div class="detail-image"><img src="{prefix}{h(b['cover'])}" alt="غلاف كتاب {h(b['titre'])}"></div><div class="detail-info"><span class="eyebrow">{h(b['collection'])}</span><h1 class="detail-title">{h(b['titre'])}</h1><p class="detail-lead">{h(b['accroche'])}</p><p class="detail-description">{h(b['description'])}</p><div class="detail-meta">{price_meta}{author_meta}<span>{b['pages']} صفحة</span><span>{h(b['date'])}</span><span>PDF</span>{dl_meta}</div><div class="detail-actions">{action_btns}<a class="btn btn-outline" href="https://wa.me/?text={wa_text}" target="_blank" rel="noopener">واتساب</a><button type="button" class="btn btn-outline" data-share data-title="{h(b['titre'])}">مشاركة</button></div><p class="detail-note">{note_txt}</p></div></div>{audio_section}{yt_section}</div></section><section class="other-books"><div class="container"><span class="eyebrow">تصفّح المزيد</span><h2>إصدارات أخرى للقراءة</h2><div class="other-grid">{other_html}</div></div></section></main>'''
         publisher_name='معهد الإحسان لتعليم القرآن'
         page_title=f"{b['titre']} | معهد الإحسان لتعليم القرآن"
     else:
@@ -422,9 +603,9 @@ for b in books:
 (ROOT/'manifest.webmanifest').write_text(json.dumps({'name':'Institut de l’Excellence — Maison d’édition','short_name':'Institut Excellence','description':'Bibliothèque gratuite des ouvrages de l’Institut de l’Excellence','start_url':'/','display':'standalone','background_color':'#faf8f2','theme_color':'#163b33','icons':[{'src':'assets/img/favicon.svg','sizes':'any','type':'image/svg+xml'}]},ensure_ascii=False,indent=2),encoding='utf-8')
 (ROOT/'robots.txt').write_text('User-agent: *\nAllow: /\n'+(f'Sitemap: {SITE_URL}/sitemap.xml\n' if SITE_URL else ''),encoding='utf-8')
 if SITE_URL:
-    urls=[SITE_URL+'/']+[SITE_URL+f'/livres/{b["slug"]}/' for b in books]
+    urls=[SITE_URL+'/',SITE_URL+'/en/',SITE_URL+'/ar/']+[SITE_URL+f'/livres/{b["slug"]}/' for b in books]
     (ROOT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{h(x)}</loc></url>' for x in urls)+'</urlset>',encoding='utf-8')
 else:
     (ROOT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<!-- Relancer python build.py --site-url https://votre-domaine pour générer le sitemap. -->\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>',encoding='utf-8')
-print(f"Site généré : {len(books)} ouvrages, {len(books)+1} pages HTML.")
+print(f"Site généré : {len(books)} ouvrages, {len(books)+3} pages HTML (FR, EN, AR).")
 if not SITE_URL:print('Avant mise en ligne : ajouter --site-url https://domaine-publie pour les balises de partage absolues.')

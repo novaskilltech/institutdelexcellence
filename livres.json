@@ -1325,7 +1325,15 @@
     "pages": 40,
     "date": "Décembre 2026",
     "pdf": "pdfs/j-ai-lu-devant-elle-tome-i.pdf",
-    "auteur": "Salah Eddine Ahmed Abou Soulaymane"
+    "auteur": "Salah Eddine Ahmed Abou Soulaymane",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/j-ai-lu-devant-elle-tome-i.mp3",
+      "duree_sec": 3239,
+      "duree": "54 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter gpt-audio (Onyx)",
+      "taille_mo": 24.71
+    }
   },
   {
     "slug": "j-ai-lu-devant-elle-tome-ii",

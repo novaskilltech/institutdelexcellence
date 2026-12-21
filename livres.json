@@ -1363,5 +1363,17 @@
     "pages": 39,
     "date": "Décembre 2026",
     "pdf": "pdfs/quand-la-bidah-est-imposee-livret-a5.pdf"
+  },
+  {
+    "slug": "qalun-livre-complet-a5",
+    "titre": "Qalun Livre Complet A5",
+    "accroche": "Ouvrage de 34 pages au format PDF",
+    "description": "Qalun Livre Complet A5 — ouvrage de 34 pages proposé en lecture et téléchargement gratuits par l’Institut de l’Excellence.",
+    "collection": "Éditions de l’Institut",
+    "categorie": "Éducation",
+    "categorie_id": "education",
+    "pages": 34,
+    "date": "Décembre 2026",
+    "pdf": "pdfs/qalun-livre-complet-a5.pdf"
   }
 ]

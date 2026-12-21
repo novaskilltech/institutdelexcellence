@@ -1376,7 +1376,9 @@
     "date": "ديسمبر 2026",
     "pdf": "pdfs/qalun-livre-complet-a5.pdf",
     "auteur": "صلاح الدين أحمد أبو سليمان",
-    "langue": "العربية"
+    "langue": "العربية",
+    "video_mp4": "assets/video/qalun-livre-complet-a5.mp4",
+    "video_format": "short"
   },
   {
     "slug": "toute-belle-pour-les-autres-salah-eddine-ahmed-abou-soulaymane",
@@ -1402,14 +1404,17 @@
   {
     "slug": "an-naf-al-awfar",
     "titre": "النفع الأوفر في قراءة أبي جعفر",
-    "accroche": "Ouvrage de 248 pages au format PDF",
-    "description": "النفع الأوفر في قراءة أبي جعفر — ouvrage de 248 pages proposé en lecture et téléchargement gratuits par l’Institut de l’Excellence.",
-    "collection": "Éditions de l’Institut",
-    "categorie": "Éducation",
-    "categorie_id": "education",
+    "accroche": "من طريق الدرة المضية وطرق طيبة النشر، مع دراسة تأصيلية تطبيقية مقارنة بالعشر النافعية وبرواية ورش عن نافع",
+    "description": "دراسة تأصيلية وتطبيقية شاملة في أصول قراءة الإمام أبي جعفر المدني (براوييه ابن وردان وابن جماز) من طريق الدرة المضية وطرق طيبة النشر، مع التحريرات وأحكام المد والهمز وميم الجمع والإدغام والياءات، ومقارنة مفصّلة بالعشر النافعية وبرواية ورش عن نافع، وتطبيقات عملية ومراجع موثقة (الطبعة الرابعة الاستقصائية — 248 صفحة).",
+    "collection": "علوم القرآن والقراءات",
+    "categorie": "Sciences du Coran",
+    "categorie_id": "coran",
     "pages": 248,
-    "date": "Décembre 2026",
+    "date": "ديسمبر 2026",
     "pdf": "pdfs/an-naf-al-awfar.pdf",
-    "auteur": "صلاح الدين أحمد أبو سليمان"
+    "auteur": "صلاح الدين أحمد أبو سليمان",
+    "langue": "العربية",
+    "video_mp4": "assets/video/an-naf-al-awfar.mp4",
+    "video_format": "short"
   }
 ]

@@ -54,6 +54,8 @@
 .book-yt-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle,rgba(6,22,18,.2),rgba(6,22,18,.68))}
 .book-yt-label{font-size:.84rem;font-weight:800;letter-spacing:.04em;color:#f5e5bd;background:rgba(8,28,23,.82);padding:7px 14px;border-radius:999px;border:1px solid rgba(212,175,98,.45)}
 .book-yt-stage iframe{width:100%;height:100%;border:0;display:block}
+.book-yt-facade[hidden],.book-yt-stage video[hidden]{display:none!important}
+.book-yt-stage video{width:100%;height:100%;display:block;object-fit:contain;background:#071a15}
 @media(max-width:860px){.book-video-box{grid-template-columns:1fr;padding:28px 22px;gap:28px;margin-top:44px}.book-yt-stage.short{max-width:320px}}
 /* Lecteur Livre Audio (podcast, 0 cookie, LTR & RTL) */
 .btn-audio-hero{border-color:var(--gold);background:#fffaf0;color:var(--ink)}.btn-audio-hero:hover{background:#f7ebd1;border-color:#9d7845}.audio-dot{display:inline-grid;place-items:center;font-size:.95rem;line-height:1}

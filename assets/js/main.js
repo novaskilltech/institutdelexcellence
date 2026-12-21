@@ -90,6 +90,26 @@
       loadYt(btn.tagName==='A');
     }));
   }
+  const bookVidStage=document.querySelector('[data-book-video-stage]');
+  if(bookVidStage){
+    const facade=bookVidStage.querySelector('[data-book-video-trigger]'),video=bookVidStage.querySelector('[data-book-video-el]');
+    const launchBookVid=scroll=>{
+      if(scroll)document.querySelector('#apercu-video')?.scrollIntoView({behavior:'smooth',block:'center'});
+      const targetSrc=bookVidStage.dataset.src||'',targetPoster=bookVidStage.dataset.poster||'';
+      if(video&&targetSrc&&video.getAttribute('src')!==targetSrc){
+        if(targetPoster)video.setAttribute('poster',targetPoster);
+        video.setAttribute('src',targetSrc);
+        video.load();
+      }
+      if(facade)facade.hidden=true;
+      if(video){video.hidden=false;video.play().catch(()=>{});}
+    };
+    facade?.addEventListener('click',()=>launchBookVid(false));
+    document.querySelectorAll('[data-book-video-jump]').forEach(btn=>btn.addEventListener('click',e=>{
+      e.preventDefault();
+      launchBookVid(btn.tagName==='A');
+    }));
+  }
   const audioBox=document.querySelector('[data-audio-player]');
   if(audioBox){
     const el=audioBox.querySelector('[data-audio-el]');

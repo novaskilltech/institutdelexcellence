@@ -1389,6 +1389,14 @@
     "pages": 28,
     "date": "Décembre 2026",
     "pdf": "pdfs/toute-belle-pour-les-autres-salah-eddine-ahmed-abou-soulaymane.pdf",
-    "auteur": "Salah Eddine Ahmed Abou Soulaymane"
+    "auteur": "Salah Eddine Ahmed Abou Soulaymane",
+    "audio": {
+      "url": "https://github.com/novaskilltech/institutdelexcellence/releases/download/audio-v1/toute-belle-pour-les-autres-salah-eddine-ahmed-abou-soulaymane.mp3",
+      "duree_sec": 1731,
+      "duree": "29 min",
+      "langue": "fr-FR",
+      "voix": "OpenRouter gpt-audio (Onyx)",
+      "taille_mo": 13.21
+    }
   }
 ]

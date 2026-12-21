@@ -151,7 +151,7 @@
         navigator.mediaSession.metadata=new MediaMetadata({
           title:audioBox.dataset.audioTitle||document.title,
           artist:audioBox.dataset.audioAuthor||'Institut de l’Excellence',
-          album:isAr?'معهد التميّز للنشر':'Institut de l’Excellence',
+          album:isAr?'معهد الإحسان لتعليم القرآن':'Institut de l’Excellence',
           artwork:audioBox.dataset.audioCover?[{src:new URL(audioBox.dataset.audioCover,location.href).href}]:[]
         });
         navigator.mediaSession.setActionHandler('play',()=>startPlay());

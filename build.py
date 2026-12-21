@@ -54,7 +54,7 @@ try:
         d.ellipse((790,330,1230,770),outline=(128,115,78),width=2)
         if ar:
             d.line((645,104,760,104),fill=(184,144,83),width=3)
-            d.text((760,57),'معهد التميّز للنشر',font=F(ARABIC_BOLD_FONTS,25),fill=(230,209,164),anchor='ra',direction='rtl',language='ar')
+            d.text((760,57),'معهد الإحسان لتعليم القرآن',font=F(ARABIC_BOLD_FONTS,25),fill=(230,209,164),anchor='ra',direction='rtl',language='ar')
         else:
             d.line((65,104,180,104),fill=(184,144,83),width=3)
             d.text((65,57),'INSTITUT DE L’EXCELLENCE',font=F(SANS_FONTS,25),fill=(230,209,164))
@@ -130,7 +130,7 @@ def meta(title,description,url,og,lang='fr'):
     img=absolute(og)
     secure=f'<meta property="og:image:secure_url" content="{h(img)}">' if img.startswith('https://') else ''
     locale='ar_AR' if lang=='ar' else 'fr_FR'
-    site_name='معهد التميّز للنشر' if lang=='ar' else 'Institut de l’Excellence'
+    site_name='معهد الإحسان لتعليم القرآن' if lang=='ar' else 'Institut de l’Excellence'
     return f'''<meta name="description" content="{h(description)}">
 <meta property="og:type" content="{'book' if url!='/' else 'website'}">
 <meta property="og:locale" content="{locale}">
@@ -145,7 +145,7 @@ def meta(title,description,url,og,lang='fr'):
 def header(prefix,lang='fr'):
     if lang=='ar':
         return f'''<a class="skip" href="#main">الانتقال إلى المحتوى</a>
-<header class="site-header"><div class="container nav"><a class="brand" href="{prefix}index.html" aria-label="الرئيسية — معهد التميّز للنشر"><span class="brand-mark">{ICON}</span><span><span class="brand-name">معهد التميّز للنشر</span><span class="brand-sub">دار نشر</span></span></a>
+<header class="site-header"><div class="container nav"><a class="brand" href="{prefix}index.html" aria-label="الرئيسية — معهد الإحسان لتعليم القرآن"><span class="brand-mark">{ICON}</span><span><span class="brand-name">معهد الإحسان لتعليم القرآن</span><span class="brand-sub">دار نشر</span></span></a>
 <nav class="nav-links" aria-label="التنقل الرئيسي"><a class="nav-video" href="{prefix}index.html#presentation">الفيديو</a><a href="{prefix}index.html#catalogue">الإصدارات</a><a class="nav-about" href="{prefix}index.html#mission">رسالتنا</a><a class="nav-cta" href="{prefix}index.html#catalogue">اقرأ مجانًا</a></nav></div></header>'''
     return f'''<a class="skip" href="#main">Aller au contenu</a>
 <header class="site-header"><div class="container nav"><a class="brand" href="{prefix}index.html" aria-label="Accueil — Institut de l’Excellence"><span class="brand-mark">{ICON}</span><span><span class="brand-name">Institut de l’Excellence</span><span class="brand-sub">Maison d’édition</span></span></a>
@@ -153,7 +153,7 @@ def header(prefix,lang='fr'):
 
 def footer(prefix,lang='fr'):
     if lang=='ar':
-        return f'''<footer class="footer"><div class="container"><div class="footer-top"><div><a class="brand" href="{prefix}index.html"><span class="brand-mark">{ICON}</span><span><span class="brand-name">معهد التميّز للنشر</span><span class="brand-sub">دار نشر</span></span></a><p class="footer-text">مؤلفات في النقل والتفكر، متاحة للقراءة والتحميل مجانًا.</p></div><nav class="footer-nav" aria-label="روابط التذييل"><a href="{prefix}index.html#catalogue">الفهرس</a><a href="{prefix}index.html#mission">رسالتنا</a><a href="{prefix}index.html#accueil">الرئيسية</a></nav></div><div class="footer-bottom"><span>© 2026 معهد التميّز للنشر · جميع الحقوق محفوظة على المؤلفات.</span><span class="site-visits" data-visit-counter="institut-excellence-v1" data-visit-key="site-visits">زيارات الموقع : <strong data-visit-count>—</strong></span></div></div></footer><div class="toast" id="toast" role="status" aria-live="polite"></div>'''
+        return f'''<footer class="footer"><div class="container"><div class="footer-top"><div><a class="brand" href="{prefix}index.html"><span class="brand-mark">{ICON}</span><span><span class="brand-name">معهد الإحسان لتعليم القرآن</span><span class="brand-sub">دار نشر</span></span></a><p class="footer-text">مؤلفات في النقل والتفكر، متاحة للقراءة والتحميل مجانًا.</p></div><nav class="footer-nav" aria-label="روابط التذييل"><a href="{prefix}index.html#catalogue">الفهرس</a><a href="{prefix}index.html#mission">رسالتنا</a><a href="{prefix}index.html#accueil">الرئيسية</a></nav></div><div class="footer-bottom"><span>© 2026 معهد الإحسان لتعليم القرآن · جميع الحقوق محفوظة على المؤلفات.</span><span class="site-visits" data-visit-counter="institut-excellence-v1" data-visit-key="site-visits">زيارات الموقع : <strong data-visit-count>—</strong></span></div></div></footer><div class="toast" id="toast" role="status" aria-live="polite"></div>'''
     return f'''<footer class="footer"><div class="container"><div class="footer-top"><div><a class="brand" href="{prefix}index.html"><span class="brand-mark">{ICON}</span><span><span class="brand-name">Institut de l’Excellence</span><span class="brand-sub">Maison d’édition</span></span></a><p class="footer-text">Des ouvrages de transmission et de réflexion, proposés en lecture et en téléchargement gratuits.</p></div><nav class="footer-nav" aria-label="Liens de pied de page"><a href="{prefix}index.html#catalogue">Catalogue</a><a href="{prefix}index.html#mission">Notre mission</a><a href="{prefix}index.html#accueil">Accueil</a></nav></div><div class="footer-bottom"><span>© 2026 Institut de l’Excellence · Tous droits réservés sur les ouvrages.</span><span class="site-visits" data-visit-counter="institut-excellence-v1" data-visit-key="site-visits">Visites du site : <strong data-visit-count>—</strong></span></div></div></footer><div class="toast" id="toast" role="status" aria-live="polite"></div>'''
 
 def shell(title,description,url,og,content,prefix='',lang='fr'):
@@ -214,7 +214,7 @@ def audio_section_html(b,slug,prefix,ar,audio):
     src=h(audio['url'])
     cover_abs=h(prefix+b['cover'])
     title_h=h(b['titre'])
-    author_h=h(b.get('auteur') or ('معهد التميّز للنشر' if ar else 'Institut de l’Excellence'))
+    author_h=h(b.get('auteur') or ('معهد الإحسان لتعليم القرآن' if ar else 'Institut de l’Excellence'))
     dur_sec=audio['duree_sec']
     dur_clock=format_clock(dur_sec) if dur_sec else '—'
     size_txt=f"{audio['taille_mo']} Mo" if audio.get('taille_mo') else ''
@@ -373,8 +373,8 @@ for b in books:
             note_txt='لا يتطلب تسجيلًا ولا دفعًا. العمل محمي بحقوق النشر.'
             dl_meta=f'<span data-dl-counter="{h(slug)}" data-dl-ns="institut-excellence-v1"><strong data-dl-count>—</strong> تحميل</span>'
         details=f'''<main id="main"><section class="detail"><div class="container"><a class="back-link" href="../../index.html#catalogue"><span aria-hidden="true">→</span> العودة إلى الفهرس</a><div class="detail-grid"><div class="detail-image"><img src="{prefix}{h(b['cover'])}" alt="غلاف كتاب {h(b['titre'])}"></div><div class="detail-info"><span class="eyebrow">{h(b['collection'])}</span><h1 class="detail-title">{h(b['titre'])}</h1><p class="detail-lead">{h(b['accroche'])}</p><p class="detail-description">{h(b['description'])}</p><div class="detail-meta">{price_meta}{author_meta}<span>{b['pages']} صفحة</span><span>{h(b['date'])}</span><span>PDF</span>{dl_meta}</div><div class="detail-actions">{action_btns}<a class="btn btn-outline" href="https://wa.me/?text={wa_text}" target="_blank" rel="noopener">واتساب</a><button type="button" class="btn btn-outline" data-share data-title="{h(b['titre'])}">مشاركة</button></div><p class="detail-note">{note_txt}</p></div></div>{audio_section}{yt_section}</div></section><section class="other-books"><div class="container"><span class="eyebrow">تصفّح المزيد</span><h2>إصدارات أخرى للقراءة</h2><div class="other-grid">{other_html}</div></div></section></main>'''
-        publisher_name='معهد التميّز للنشر'
-        page_title=f"{b['titre']} | معهد التميّز للنشر"
+        publisher_name='معهد الإحسان لتعليم القرآن'
+        page_title=f"{b['titre']} | معهد الإحسان لتعليم القرآن"
     else:
         audio_btn='<a class="btn btn-audio-hero" href="#ecouter-livre" data-audio-jump><span class="audio-dot" aria-hidden="true">🎧</span> Écouter le livre</a>' if audio else ''
         yt_btn=(f'<a class="btn btn-video-hero" href="#apercu-video" data-yt-jump><span class="play-dot" aria-hidden="true">▶</span> Présentation vidéo</a>' if yt_id else (f'<a class="btn btn-video-hero" href="{h(yt_url)}" target="_blank" rel="noopener"><span class="play-dot" aria-hidden="true">▶</span> Présentation vidéo ↗</a>' if yt_url else ''))

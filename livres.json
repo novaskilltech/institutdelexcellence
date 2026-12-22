@@ -1316,12 +1316,12 @@
   },
   {
     "slug": "j-ai-lu-devant-elle-tome-i",
-    "titre": "J’ai lu devant elle — Tome I — Les femmes dans la transmission du Coran et de la Sounnah",
-    "accroche": "Ouvrage de 40 pages au format PDF",
-    "description": "J’ai lu devant elle — Tome I — Les femmes dans la transmission du Coran et de la Sounnah — ouvrage de 40 pages proposé en lecture et téléchargement gratuits par l’Institut de l’Excellence.",
-    "collection": "Éditions de l’Institut",
-    "categorie": "Éducation",
-    "categorie_id": "education",
+    "titre": "J’ai lu devant elle — Tome I : Les femmes dans la transmission du Coran et de la Sounnah",
+    "accroche": "Tome I · 28 biographies du Ier au IXe siècle de l’Hégire",
+    "description": "De Médine à Cordoue, de La Mecque à Nishapour : 28 biographies documentées de femmes qui ont transmis le Coran et la Sounnah du Ier au IXe siècle de l’Hégire — de Ḥafṣa bint ʿUmar, ʿÂʾicha bint Abî Bakr et Oum ad-Dardâʾ jusqu’à Karîma al-Marwaziyya, Chouhda la calligraphe, ʿÂʾicha bint ʿAbd al-Hâdî et Salmâ bint al-Jazarî — accompagnées d’annexes sur les sources et les manuscrits.",
+    "collection": "Histoire & biographies",
+    "categorie": "Histoire & biographies",
+    "categorie_id": "histoires",
     "pages": 40,
     "date": "Décembre 2026",
     "pdf": "pdfs/j-ai-lu-devant-elle-tome-i.pdf",
@@ -1333,44 +1333,50 @@
       "langue": "fr-FR",
       "voix": "OpenRouter gpt-audio (Onyx)",
       "taille_mo": 24.71
-    }
+    },
+    "langue": "Français"
   },
   {
     "slug": "j-ai-lu-devant-elle-tome-ii",
-    "titre": "J’ai lu devant elle — Tome II — Cinq grandes vies",
-    "accroche": "Ouvrage de 60 pages au format PDF",
-    "description": "J’ai lu devant elle — Tome II — Cinq grandes vies — ouvrage de 60 pages proposé en lecture et téléchargement gratuits par l’Institut de l’Excellence.",
-    "collection": "Éditions de l’Institut",
-    "categorie": "Éducation",
-    "categorie_id": "education",
+    "titre": "J’ai lu devant elle — Tome II : Cinq grandes vies",
+    "accroche": "Les femmes dans la transmission du Coran et de la Sounnah · Cinq portraits approfondis",
+    "description": "Cinq portraits biographiques approfondis de grandes figures féminines de la transmission du Coran et du hadith : ʿÂʾicha bint Abî Bakr, Oum Salama, Oum ad-Dardâʾ la Jeune, Ḥafṣa bint Sîrîn et Karîma al-Marwaziyya. À travers les récits de leurs disciples et les sources classiques, ce second tome donne à voir comment la science se recevait, s’éprouvait et se transmettait devant elles.",
+    "collection": "Histoire & biographies",
+    "categorie": "Histoire & biographies",
+    "categorie_id": "histoires",
     "pages": 60,
     "date": "Décembre 2026",
     "pdf": "pdfs/j-ai-lu-devant-elle-tome-ii.pdf",
-    "auteur": "Salah Eddine Ahmed Abou Soulaymane"
+    "auteur": "Salah Eddine Ahmed Abou Soulaymane",
+    "langue": "Français"
   },
   {
     "slug": "la-lettre-raa-dans-les-dix-lectures-a5",
-    "titre": "La Lettre Raa Dans Les Dix Lectures A5",
-    "accroche": "Ouvrage de 91 pages au format PDF",
-    "description": "La Lettre Raa Dans Les Dix Lectures A5 — ouvrage de 91 pages proposé en lecture et téléchargement gratuits par l’Institut de l’Excellence.",
-    "collection": "Éditions de l’Institut",
-    "categorie": "Éducation",
-    "categorie_id": "education",
+    "titre": "La lettre Râ’ dans les dix lectures coraniques",
+    "accroche": "Fondements de tajwîd, étude comparée des vingt transmissions et supplément sur Warsh par la voie d’al-Azraq",
+    "description": "Étude approfondie des règles de la lettre râ’ dans les dix lectures coraniques mineures (Châtibiyya et Durra) et majeures (Tayyiba et Nashr), complétée par un développement autonome consacré à la doctrine d’al-Azraq d’après Warsh de Nâfiʿ : fondements articulatoires, conditions, exceptions, divergences répertoriées, références coraniques et exercices d’application.",
+    "collection": "Études coraniques et tajwîd",
+    "categorie": "Sciences du Coran",
+    "categorie_id": "coran",
     "pages": 91,
     "date": "Décembre 2026",
-    "pdf": "pdfs/la-lettre-raa-dans-les-dix-lectures-a5.pdf"
+    "pdf": "pdfs/la-lettre-raa-dans-les-dix-lectures-a5.pdf",
+    "auteur": "Salah Eddine Ahmed Abou Soulaymane",
+    "langue": "Français"
   },
   {
     "slug": "quand-la-bidah-est-imposee-livret-a5",
-    "titre": "Quand La Bidah Est Imposee Livret A5",
-    "accroche": "Ouvrage de 39 pages au format PDF",
-    "description": "Quand La Bidah Est Imposee Livret A5 — ouvrage de 39 pages proposé en lecture et téléchargement gratuits par l’Institut de l’Excellence.",
-    "collection": "Éditions de l’Institut",
-    "categorie": "Éducation",
-    "categorie_id": "education",
+    "titre": "Quand la Bidʿah est imposée",
+    "accroche": "Entre dépendance économique, fidélité à la Sunnah et responsabilité religieuse",
+    "description": "Essai de réflexion religieuse et sociale destiné aux imams, muezzins, étudiants et fidèles confrontés à la tension entre conscience religieuse, contraintes institutionnelles et responsabilités familiales : définition de la bidʿah selon ash-Shâṭibî, distinction entre divergence jurisprudentielle et innovation, dilemme de la dépendance économique, enseignements de l’histoire et pistes de solutions concrètes.",
+    "collection": "Réflexion religieuse et sociale",
+    "categorie": "Jurisprudence",
+    "categorie_id": "fiqh",
     "pages": 39,
     "date": "Décembre 2026",
-    "pdf": "pdfs/quand-la-bidah-est-imposee-livret-a5.pdf"
+    "pdf": "pdfs/quand-la-bidah-est-imposee-livret-a5.pdf",
+    "auteur": "Salah Eddine Ahmed Abou Soulaymane",
+    "langue": "Français"
   },
   {
     "slug": "qalun-livre-complet-a5",
@@ -1391,9 +1397,9 @@
   {
     "slug": "toute-belle-pour-les-autres-salah-eddine-ahmed-abou-soulaymane",
     "titre": "Toute belle pour les autres, négligente au foyer ?",
-    "accroche": "Ouvrage de 28 pages au format PDF",
-    "description": "Toute belle pour les autres, négligente au foyer ? — ouvrage de 28 pages proposé en lecture et téléchargement gratuits par l’Institut de l’Excellence.",
-    "collection": "Éditions de l’Institut",
+    "accroche": "La parure de l’épouse, les droits conjugaux et les ravages de l’indifférence",
+    "description": "À la lumière du Coran et de la Sounnah, ce livret examine les limites religieuses de la parure festive, le soin de soi au sein du mariage et les conséquences de l’indifférence sur l’affection et l’intimité. Un rappel équilibré destiné aux époux pour revoir leurs priorités, préserver les droits de chacun et redonner au foyer une attention sincère, accompagné d’un complément pratique.",
+    "collection": "Rappel religieux et conseil conjugal",
     "categorie": "Éducation",
     "categorie_id": "education",
     "pages": 28,
@@ -1407,7 +1413,8 @@
       "langue": "fr-FR",
       "voix": "OpenRouter gpt-audio (Onyx)",
       "taille_mo": 13.21
-    }
+    },
+    "langue": "Français"
   },
   {
     "slug": "an-naf-al-awfar",

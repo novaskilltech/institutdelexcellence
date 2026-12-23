@@ -36,8 +36,8 @@ try:
     from PIL import Image,ImageDraw,ImageFont
     SERIF_FONTS=['/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf','C:/Windows/Fonts/georgiab.ttf','C:/Windows/Fonts/georgia.ttf']
     SANS_FONTS=['/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf','C:/Windows/Fonts/arial.ttf','C:/Windows/Fonts/segoeui.ttf']
-    ARABIC_BOLD_FONTS=['/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf','C:/Windows/Fonts/tahomabd.ttf','C:/Windows/Fonts/arialbd.ttf','C:/Windows/Fonts/segoeuib.ttf']
-    ARABIC_FONTS=['/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf','C:/Windows/Fonts/tahoma.ttf','C:/Windows/Fonts/arial.ttf','C:/Windows/Fonts/segoeui.ttf']
+    ARABIC_BOLD_FONTS=[str(ROOT/'assets/fonts/Amiri-Bold.ttf'),'/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf','C:/Windows/Fonts/tahomabd.ttf','C:/Windows/Fonts/arialbd.ttf','C:/Windows/Fonts/segoeuib.ttf']
+    ARABIC_FONTS=[str(ROOT/'assets/fonts/Amiri-Regular.ttf'),'/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf','C:/Windows/Fonts/tahoma.ttf','C:/Windows/Fonts/arial.ttf','C:/Windows/Fonts/segoeui.ttf']
     def is_arabic_book(b):
         return b is not None and (b.get('langue')=='العربية' or any('\u0600'<=c<='\u06ff' for c in str(b.get('titre',''))))
     def F(paths,size):
@@ -55,7 +55,7 @@ try:
         d.ellipse((790,330,1230,770),outline=(128,115,78),width=2)
         if ar:
             d.line((645,104,760,104),fill=(184,144,83),width=3)
-            d.text((760,57),'معهد الإحسان لتعليم القرآن',font=F(ARABIC_BOLD_FONTS,25),fill=(230,209,164),anchor='ra',direction='rtl',language='ar')
+            d.text((760,48),'معهد الإحسان لتعليم القرآن',font=F(ARABIC_BOLD_FONTS,30),fill=(230,209,164),anchor='ra',direction='rtl',language='ar')
         elif en:
             d.line((65,104,180,104),fill=(184,144,83),width=3)
             d.text((65,57),'AL-IHSAN INSTITUTE',font=F(SANS_FONTS,25),fill=(230,209,164))
@@ -75,11 +75,11 @@ try:
         lines=[]
         for segment in title.split('\n'):
             lines+=textwrap.wrap(segment,width=max_chars,break_long_words=False,break_on_hyphens=False)
-        top=161
+        top=152 if ar else 161
         for line in lines[:4]:
             if ar:
-                d.text((760,top),line,font=F(ARABIC_BOLD_FONTS,46 if book else 50),fill=(249,248,239),anchor='ra',direction='rtl',language='ar')
-                top+=74
+                d.text((760,top),line,font=F(ARABIC_BOLD_FONTS,54 if book else 62),fill=(249,248,239),anchor='ra',direction='rtl',language='ar')
+                top+=96
             else:
                 d.text((65,top),line,font=F(SERIF_FONTS,51 if book else 52),fill=(249,248,239))
                 top+=80
@@ -92,14 +92,15 @@ try:
         else:
             subtitle='Maison d’édition · Spiritualité, Coran, fiqh, histoire & éducation'
         sublines=textwrap.wrap(subtitle,width=52)
-        y=max(420,top+8)
+        y=max(415 if ar else 420,top+(12 if ar else 8))
         for line in sublines[:2]:
             if ar:
-                d.text((760,y),line,font=F(ARABIC_FONTS,22),fill=(205,215,202),anchor='ra',direction='rtl',language='ar')
+                d.text((760,y),line,font=F(ARABIC_FONTS,26),fill=(205,215,202),anchor='ra',direction='rtl',language='ar')
+                y+=40
             else:
                 d.text((66,y),line,font=F(SANS_FONTS,21),fill=(205,215,202))
-            y+=34
-        pill_font=F(ARABIC_BOLD_FONTS if ar else SANS_FONTS,18)
+                y+=34
+        pill_font=F(ARABIC_BOLD_FONTS if ar else SANS_FONTS,22 if ar else 18)
         if ar:
             if book:
                 pill_txt=(book.get('prix') or 'إصدار مدفوع') if (book.get('categorie_id')=='payants' or book.get('payant') or book.get('prix')) else 'مجاني · متاح للجميع'
@@ -107,8 +108,8 @@ try:
                 pill_txt='دار نشر · وصول مجاني'
             tb=d.textbbox((0,0),pill_txt,font=pill_font,direction='rtl',language='ar')
             pw=(tb[2]-tb[0])+48
-            d.rounded_rectangle((760-pw,550,760,591),radius=18,fill=(239,230,210))
-            d.text((736,558),pill_txt,font=pill_font,fill=(23,61,51),anchor='ra',direction='rtl',language='ar')
+            d.rounded_rectangle((760-pw,544,760,594),radius=20,fill=(239,230,210))
+            d.text((736,550),pill_txt,font=pill_font,fill=(23,61,51),anchor='ra',direction='rtl',language='ar')
         else:
             if book:
                 pill_txt=(book.get('prix') or 'ÉDITION PAYANTE').upper() if (book.get('categorie_id')=='payants' or book.get('payant') or book.get('prix')) else 'ACCÈS GRATUIT'

@@ -1,0 +1,50 @@
+[
+  {
+    "slug": "appel-a-la-lecture",
+    "titre": "Pourquoi renouer avec la lecture aujourd’hui ?",
+    "accroche": "Le tout premier mot révélé fut « Iqra’ — Lis ! ». Un manifeste de 3 minutes pour retrouver le goût du livre.",
+    "description": "Face au tumulte des écrans et au délaissement du livre, découvrez en trois minutes l’esprit de notre maison d’édition et les six grandes thématiques de notre bibliothèque gratuite.",
+    "categorie_id": "education",
+    "langue": "Français",
+    "duree": "03:00",
+    "duree_sec": 180,
+    "date": "2026-12",
+    "video_url": "assets/video/appel-lecture-9x16.mp4",
+    "youtube_url": "",
+    "poster": "assets/video/poster-9x16.webp",
+    "livre_slug": "",
+    "mise_en_avant": true
+  },
+  {
+    "slug": "an-naf-al-awfar",
+    "titre": "النفع الأوفر في قراءة أبي جعفر",
+    "accroche": "تقديم مرئي مختصر لأصول قراءة الإمام أبي جعفر المدني بأسلوب تعليمي ميسّر وبدون موسيقى.",
+    "description": "فيديو تعريفي عمودي يستعرض محاور كتاب «النفع الأوفر في قراءة أبي جعفر» للشيخ صلاح الدين أحمد أبو سليمان، مع رابط مباشر لقراءة الكتاب وتحميله مجانًا.",
+    "categorie_id": "coran",
+    "langue": "العربية",
+    "duree": "01:22",
+    "duree_sec": 82,
+    "date": "2026-12",
+    "video_url": "assets/video/an-naf-al-awfar.mp4",
+    "youtube_url": "",
+    "poster": "assets/img/couvertures/an-naf-al-awfar.webp",
+    "livre_slug": "an-naf-al-awfar",
+    "mise_en_avant": true
+  },
+  {
+    "slug": "qalun-livre-complet-a5",
+    "titre": "أصول رواية قالون عن نافع",
+    "accroche": "عرض مرئي سريع لكتاب أصول رواية قالون عن نافع ومنهجه التربوي في تيسير القراءات.",
+    "description": "مقطع تعريفي عمودي يقدم كتاب «أصول رواية قالون عن نافع» ويشرح أهم القواعد الميسّرة للطلبة والمهتمين بعلوم القرآن والقراءات.",
+    "categorie_id": "coran",
+    "langue": "العربية",
+    "duree": "00:49",
+    "duree_sec": 49,
+    "date": "2026-12",
+    "video_url": "assets/video/qalun-livre-complet-a5.mp4",
+    "youtube_url": "",
+    "poster": "assets/img/couvertures/qalun-livre-complet-a5.webp",
+    "livre_slug": "qalun-livre-complet-a5",
+    "mise_en_avant": false
+  }
+]

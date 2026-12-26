@@ -13,7 +13,57 @@ parser.add_argument('--site-url',default='',help='URL absolue du site pour les m
 args=parser.parse_args()
 SITE_URL=(args.site_url or os.environ.get('SITE_URL','')).rstrip('/')
 books=json.loads((ROOT/'livres.json').read_text(encoding='utf-8'))
+videos_path=ROOT/'videos.json'
+videos=json.loads(videos_path.read_text(encoding='utf-8')) if videos_path.is_file() else []
+books_by_slug={b['slug']:b for b in books}
 h=lambda value:html.escape(str(value),quote=True)
+
+def is_arabic_video(v):
+    return v is not None and (v.get('langue')=='العربية' or any('\u0600'<=c<='\u06ff' for c in str(v.get('titre',''))))
+
+def extract_yt_info(url):
+    u=str(url or '').strip()
+    if not u:return '',''
+    m=re.search(r'(?:youtube\.com/(?:shorts/|watch\?v=|embed/)|youtu\.be/)([A-Za-z0-9_-]{11})',u)
+    yt_id=m.group(1) if m else ''
+    is_short='/shorts/' in u.lower()
+    return yt_id,('short' if is_short else 'wide')
+
+def safe_video_source(v,prefix=''):
+    mp4=str(v.get('video_url') or '').strip()
+    if mp4:
+        if mp4.startswith('https://'):
+            return {'kind':'mp4','src':mp4,'raw_src':mp4,'yt_id':''}
+        if re.fullmatch(r'[A-Za-z0-9_./-]+\.(?:mp4|webm|m4v)',mp4) and '..' not in mp4:
+            rel=mp4.lstrip('/')
+            return {'kind':'mp4','src':prefix+rel,'raw_src':rel,'yt_id':''}
+    yt=str(v.get('youtube_url') or v.get('lien_youtube') or '').strip()
+    if yt:
+        yt_id,_=extract_yt_info(yt)
+        if yt_id:
+            return {'kind':'youtube','src':f'https://www.youtube-nocookie.com/embed/{yt_id}?autoplay=1&rel=0','raw_src':yt,'yt_id':yt_id}
+    return None
+
+def resolve_video_poster(v,prefix=''):
+    p=str(v.get('poster') or '').strip()
+    if p:
+        if p.startswith('https://'):
+            return p
+        if re.fullmatch(r'[A-Za-z0-9_./-]+\.(?:webp|jpg|jpeg|png)',p) and '..' not in p:
+            return prefix+p.lstrip('/')
+    lslug=str(v.get('livre_slug') or '').strip()
+    if lslug and lslug in books_by_slug:
+        return prefix+books_by_slug[lslug]['cover']
+    src=safe_video_source(v,prefix)
+    if src and src['kind']=='youtube' and src['yt_id']:
+        return f"https://i.ytimg.com/vi/{src['yt_id']}/hqdefault.jpg"
+    return prefix+'assets/video/poster-9x16.webp'
+
+videos_by_book={}
+for _v in videos:
+    _ls=str(_v.get('livre_slug') or '').strip()
+    if _ls and _ls not in videos_by_book and safe_video_source(_v):
+        videos_by_book[_ls]=_v
 
 # Génération des miniatures : première page du véritable PDF, sauf si déjà présente.
 for b in books:
@@ -146,6 +196,107 @@ try:
         home_og=og_image(None,hl)
         home_og.save(ROOT/'assets/img/partage'/f'{fname}.jpg',quality=89,optimize=True)
         home_og.save(ROOT/'assets/img/partage'/f'{fname}.png',optimize=True)
+
+    def og_video_image(home_lang='fr'):
+        W,H=1200,630;im=Image.new('RGB',(W,H),(10,34,28));d=ImageDraw.Draw(im)
+        ar=home_lang=='ar'
+        en=home_lang=='en'
+        d.ellipse((620,-320,1380,430),fill=(18,52,43))
+        d.ellipse((770,310,1260,790),outline=(184,144,83),width=2)
+        d.ellipse((-180,380,260,820),fill=(15,45,37))
+        if ar:
+            d.line((645,104,760,104),fill=(212,175,98),width=3)
+            d.text((760,48),'معهد الإحسان لتعليم القرآن',font=F(ARABIC_BOLD_FONTS,30),fill=(230,209,164),anchor='ra',direction='rtl',language='ar')
+            title='مكتبة الفيديوهات 9/16\nالعلم في مقاطع قصيرة.'
+            subtitle='علوم القرآن والقراءات والتزكية والسيرة\nبدون موسيقى · وصول مجاني'
+            pill_txt='فيديوهات مجانية · 9/16'
+        elif en:
+            d.line((65,104,180,104),fill=(212,175,98),width=3)
+            d.text((65,57),'AL-IHSAN INSTITUTE',font=F(SANS_FONTS,25),fill=(230,209,164))
+            title='9:16 Video Library\nKnowledge in short format.'
+            subtitle='Quranic sciences, spirituality, history & education\nFree streaming · No cookies'
+            pill_txt='FREE VIDEOS · 9/16'
+        else:
+            d.line((65,104,180,104),fill=(212,175,98),width=3)
+            d.text((65,57),'INSTITUT DE L’EXCELLENCE',font=F(SANS_FONTS,25),fill=(230,209,164))
+            title='Vidéothèque 9/16\nSavoirs en format court.'
+            subtitle='Coran, spiritualité, histoire, fiqh & éducation\nAccès gratuit · Sans cookie'
+            pill_txt='VIDÉOS GRATUITES · 9/16'
+        top=152 if ar else 160
+        for line in title.split('\n'):
+            if ar:
+                d.text((760,top),line,font=F(ARABIC_BOLD_FONTS,58),fill=(249,248,239),anchor='ra',direction='rtl',language='ar')
+                top+=96
+            else:
+                d.text((65,top),line,font=F(SERIF_FONTS,50),fill=(249,248,239))
+                top+=78
+        y=max(415 if ar else 410,top+(14 if ar else 10))
+        for line in subtitle.split('\n')[:2]:
+            if ar:
+                d.text((760,y),line,font=F(ARABIC_FONTS,25),fill=(205,215,202),anchor='ra',direction='rtl',language='ar')
+                y+=38
+            else:
+                d.text((66,y),line,font=F(SANS_FONTS,21),fill=(205,215,202))
+                y+=32
+        pill_font=F(ARABIC_BOLD_FONTS if ar else SANS_FONTS,22 if ar else 18)
+        if ar:
+            tb=d.textbbox((0,0),pill_txt,font=pill_font,direction='rtl',language='ar')
+            pw=(tb[2]-tb[0])+48
+            d.rounded_rectangle((760-pw,538,760,590),radius=22,fill=(212,175,98))
+            d.text((736,545),pill_txt,font=pill_font,fill=(10,34,28),anchor='ra',direction='rtl',language='ar')
+        else:
+            tb=d.textbbox((0,0),pill_txt,font=pill_font)
+            d.rounded_rectangle((65,542,65+(tb[2]-tb[0])+48,586),radius=20,fill=(212,175,98))
+            d.text((89,552),pill_txt,font=pill_font,fill=(10,34,28))
+        # Poster cards in vertical 9/16 ratio
+        vpool=[v for v in videos if is_arabic_video(v)] if ar else list(videos)
+        posters=[]
+        for v in vpool:
+            rel=resolve_video_poster(v,'')
+            if rel and not rel.startswith('https://') and (ROOT/rel).is_file():
+                posters.append(ROOT/rel)
+        if len(posters)<3:
+            bpool=[b_x for b_x in books if is_arabic_book(b_x)] if ar else books
+            for b_x in bpool:
+                cp=ROOT/b_x['cover']
+                if cp.is_file() and cp not in posters:
+                    posters.append(cp)
+                if len(posters)>=3:break
+        slots=[(812,126,188,334),(994,86,204,362),(898,214,200,356)]
+        for p_path,(px,py,tw,th) in zip(posters[:3],slots):
+            try:
+                c=Image.open(p_path).convert('RGB')
+                src_ratio=c.width/max(c.height,1)
+                tgt_ratio=tw/th
+                if src_ratio>tgt_ratio:
+                    nw=int(c.height*tgt_ratio)
+                    ox=(c.width-nw)//2
+                    c=c.crop((ox,0,ox+nw,c.height))
+                else:
+                    nh=int(c.width/tgt_ratio)
+                    oy=(c.height-nh)//2
+                    c=c.crop((0,oy,c.width,oy+nh))
+                c=c.resize((tw,th),Image.Resampling.LANCZOS)
+                mask=Image.new('L',(tw,th),0)
+                ImageDraw.Draw(mask).rounded_rectangle((0,0,tw,th),radius=16,fill=255)
+                sh=Image.new('RGBA',(tw+20,th+20),(0,0,0,0))
+                ImageDraw.Draw(sh).rounded_rectangle((6,8,tw+14,th+16),radius=18,fill=(0,0,0,85))
+                im.paste(sh,(px-8,py-8),sh)
+                im.paste(c,(px,py),mask)
+                d.rounded_rectangle((px,py,px+tw,py+th),radius=16,outline=(212,175,98),width=2)
+            except OSError:
+                continue
+        # Subtle play emblem on the front poster
+        if posters:
+            cx,cy=998,392
+            d.ellipse((cx-28,cy-28,cx+28,cy+28),fill=(212,175,98),outline=(10,34,28),width=3)
+            d.polygon([(cx-8,cy-13),(cx+15,cy),(cx-8,cy+13)],fill=(10,34,28))
+        return im
+
+    for hl in ('fr','en','ar'):
+        vog=og_video_image(hl)
+        vog.save(ROOT/'assets/img/partage'/f'videos-{hl}.jpg',quality=89,optimize=True)
+        vog.save(ROOT/'assets/img/partage'/f'videos-{hl}.png',optimize=True)
 except ImportError:
     print('Pillow absent : prévisualisations OpenGraph non régénérées')
 
@@ -162,9 +313,9 @@ def meta(title,description,url,og,lang='fr',alternates=None):
     secure=f'<meta property="og:image:secure_url" content="{h(img)}">' if img.startswith('https://') else ''
     locale='ar_AR' if lang=='ar' else ('en_US' if lang=='en' else 'fr_FR')
     site_name='معهد الإحسان لتعليم القرآن' if lang=='ar' else ('Al-Ihsan Institute' if lang=='en' else 'Institut de l’Excellence')
-    is_home=url in ('/','/en/','/ar/')
+    is_website=url in ('/','/en/','/ar/','/videos/','/en/videos/','/ar/videos/')
     return f'''<meta name="description" content="{h(description)}">
-<meta property="og:type" content="{'website' if is_home else 'book'}">
+<meta property="og:type" content="{'website' if is_website else 'book'}">
 <meta property="og:locale" content="{locale}">
 <meta property="og:site_name" content="{h(site_name)}">
 <meta property="og:title" content="{h(title)}">
@@ -174,44 +325,53 @@ def meta(title,description,url,og,lang='fr',alternates=None):
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{h(title)}"><meta name="twitter:description" content="{h(description)}"><meta name="twitter:image" content="{h(img)}"><meta name="twitter:image:alt" content="{h(title)}">
 {canonical}{ogurl}{alt_tags}'''
 
-def lang_switcher(prefix,lang='fr'):
+def lang_switcher(prefix,lang='fr',section='home'):
+    paths=('videos/index.html','en/videos/index.html','ar/videos/index.html') if section=='videos' else ('index.html','en/index.html','ar/index.html')
     def link(code,label,path):
         cur=' aria-current="page"' if lang==code else ''
         return f'<a href="{prefix}{path}" lang="{code}" hreflang="{code}"{cur}>{label}</a>'
-    return f'<div class="lang-switch" role="navigation" aria-label="Language / اللغة">{link("fr","FR","index.html")}{link("en","EN","en/index.html")}{link("ar","العربية","ar/index.html")}</div>'
+    return f'<div class="lang-switch" role="navigation" aria-label="Language / اللغة">{link("fr","FR",paths[0])}{link("en","EN",paths[1])}{link("ar","العربية",paths[2])}</div>'
 
-def header(prefix,lang='fr'):
-    sw=lang_switcher(prefix,lang)
+def header(prefix,lang='fr',section='home'):
+    sw=lang_switcher(prefix,lang,section)
+    cur_v=' aria-current="page"' if section=='videos' else ''
     if lang=='ar':
         home=f'{prefix}ar/index.html'
+        vids=f'{prefix}ar/videos/index.html'
         return f'''<a class="skip" href="#main">الانتقال إلى المحتوى</a>
 <header class="site-header"><div class="container nav"><a class="brand" href="{home}" aria-label="الرئيسية — معهد الإحسان لتعليم القرآن"><span class="brand-mark">{ICON}</span><span><span class="brand-name">معهد الإحسان لتعليم القرآن</span><span class="brand-sub">دار نشر</span></span></a>
-<nav class="nav-links" aria-label="التنقل الرئيسي"><a class="nav-video" href="{home}#presentation">الفيديو</a><a href="{home}#catalogue">الإصدارات</a><a class="nav-about" href="{home}#mission">رسالتنا</a><a class="nav-cta" href="{home}#catalogue">اقرأ مجانًا</a></nav>{sw}</div></header>'''
+<nav class="nav-links" aria-label="التنقل الرئيسي"><a class="nav-video" href="{vids}"{cur_v}>الفيديوهات</a><a href="{home}#catalogue">الإصدارات</a><a class="nav-about" href="{home}#mission">رسالتنا</a><a class="nav-cta" href="{home}#catalogue">اقرأ مجانًا</a></nav>{sw}</div></header>'''
     if lang=='en':
         home=f'{prefix}en/index.html'
+        vids=f'{prefix}en/videos/index.html'
         return f'''<a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="container nav"><a class="brand" href="{home}" aria-label="Home — Al-Ihsan Institute"><span class="brand-mark">{ICON}</span><span><span class="brand-name">Al-Ihsan Institute</span><span class="brand-sub">Publishing House</span></span></a>
-<nav class="nav-links" aria-label="Main navigation"><a class="nav-video" href="{home}#presentation">Video</a><a href="{home}#catalogue">Books</a><a class="nav-about" href="{home}#mission">Our mission</a><a class="nav-cta" href="{home}#catalogue">Read for free</a></nav>{sw}</div></header>'''
+<nav class="nav-links" aria-label="Main navigation"><a class="nav-video" href="{vids}"{cur_v}>Videos</a><a href="{home}#catalogue">Books</a><a class="nav-about" href="{home}#mission">Our mission</a><a class="nav-cta" href="{home}#catalogue">Read for free</a></nav>{sw}</div></header>'''
     home=f'{prefix}index.html'
+    vids=f'{prefix}videos/index.html'
     return f'''<a class="skip" href="#main">Aller au contenu</a>
 <header class="site-header"><div class="container nav"><a class="brand" href="{home}" aria-label="Accueil — Institut de l’Excellence"><span class="brand-mark">{ICON}</span><span><span class="brand-name">Institut de l’Excellence</span><span class="brand-sub">Maison d’édition</span></span></a>
-<nav class="nav-links" aria-label="Navigation principale"><a class="nav-video" href="{home}#presentation">La vidéo</a><a href="{home}#catalogue">Les ouvrages</a><a class="nav-about" href="{home}#mission">Notre mission</a><a class="nav-cta" href="{home}#catalogue">Lire gratuitement</a></nav>{sw}</div></header>'''
+<nav class="nav-links" aria-label="Navigation principale"><a class="nav-video" href="{vids}"{cur_v}>Vidéos</a><a href="{home}#catalogue">Les ouvrages</a><a class="nav-about" href="{home}#mission">Notre mission</a><a class="nav-cta" href="{home}#catalogue">Lire gratuitement</a></nav>{sw}</div></header>'''
 
 def footer(prefix,lang='fr'):
     if lang=='ar':
         home=f'{prefix}ar/index.html'
-        return f'''<footer class="footer"><div class="container"><div class="footer-top"><div><a class="brand" href="{home}"><span class="brand-mark">{ICON}</span><span><span class="brand-name">معهد الإحسان لتعليم القرآن</span><span class="brand-sub">دار نشر</span></span></a><p class="footer-text">مؤلفات في النقل والتفكر، متاحة للقراءة والتحميل مجانًا.</p></div><nav class="footer-nav" aria-label="روابط التذييل"><a href="{home}#catalogue">الفهرس</a><a href="{home}#mission">رسالتنا</a><a href="{home}#accueil">الرئيسية</a></nav></div><div class="footer-bottom"><span>© 2026 معهد الإحسان لتعليم القرآن · جميع الحقوق محفوظة على المؤلفات.</span><span class="site-visits" data-visit-counter="institut-excellence-v1" data-visit-key="site-visits">زيارات الموقع : <strong data-visit-count>—</strong></span></div></div></footer><div class="toast" id="toast" role="status" aria-live="polite"></div>'''
+        vids=f'{prefix}ar/videos/index.html'
+        return f'''<footer class="footer"><div class="container"><div class="footer-top"><div><a class="brand" href="{home}"><span class="brand-mark">{ICON}</span><span><span class="brand-name">معهد الإحسان لتعليم القرآن</span><span class="brand-sub">دار نشر</span></span></a><p class="footer-text">مؤلفات في النقل والتفكر، متاحة للقراءة والتحميل مجانًا.</p></div><nav class="footer-nav" aria-label="روابط التذييل"><a href="{home}#catalogue">الفهرس</a><a href="{vids}">الفيديوهات</a><a href="{home}#mission">رسالتنا</a><a href="{home}#accueil">الرئيسية</a></nav></div><div class="footer-bottom"><span>© 2026 معهد الإحسان لتعليم القرآن · جميع الحقوق محفوظة على المؤلفات.</span><span class="site-visits" data-visit-counter="institut-excellence-v1" data-visit-key="site-visits">زيارات الموقع : <strong data-visit-count>—</strong></span></div></div></footer><div class="toast" id="toast" role="status" aria-live="polite"></div>'''
     if lang=='en':
         home=f'{prefix}en/index.html'
-        return f'''<footer class="footer"><div class="container"><div class="footer-top"><div><a class="brand" href="{home}"><span class="brand-mark">{ICON}</span><span><span class="brand-name">Al-Ihsan Institute</span><span class="brand-sub">Publishing House</span></span></a><p class="footer-text">Works of transmission and reflection, freely available to read and download.</p></div><nav class="footer-nav" aria-label="Footer links"><a href="{home}#catalogue">Catalogue</a><a href="{home}#mission">Our mission</a><a href="{home}#accueil">Home</a></nav></div><div class="footer-bottom"><span>© 2026 Al-Ihsan Institute · All rights reserved on publications.</span><span class="site-visits" data-visit-counter="institut-excellence-v1" data-visit-key="site-visits">Site visits: <strong data-visit-count>—</strong></span></div></div></footer><div class="toast" id="toast" role="status" aria-live="polite"></div>'''
+        vids=f'{prefix}en/videos/index.html'
+        return f'''<footer class="footer"><div class="container"><div class="footer-top"><div><a class="brand" href="{home}"><span class="brand-mark">{ICON}</span><span><span class="brand-name">Al-Ihsan Institute</span><span class="brand-sub">Publishing House</span></span></a><p class="footer-text">Works of transmission and reflection, freely available to read and download.</p></div><nav class="footer-nav" aria-label="Footer links"><a href="{home}#catalogue">Catalogue</a><a href="{vids}">Videos</a><a href="{home}#mission">Our mission</a><a href="{home}#accueil">Home</a></nav></div><div class="footer-bottom"><span>© 2026 Al-Ihsan Institute · All rights reserved on publications.</span><span class="site-visits" data-visit-counter="institut-excellence-v1" data-visit-key="site-visits">Site visits: <strong data-visit-count>—</strong></span></div></div></footer><div class="toast" id="toast" role="status" aria-live="polite"></div>'''
     home=f'{prefix}index.html'
-    return f'''<footer class="footer"><div class="container"><div class="footer-top"><div><a class="brand" href="{home}"><span class="brand-mark">{ICON}</span><span><span class="brand-name">Institut de l’Excellence</span><span class="brand-sub">Maison d’édition</span></span></a><p class="footer-text">Des ouvrages de transmission et de réflexion, proposés en lecture et en téléchargement gratuits.</p></div><nav class="footer-nav" aria-label="Liens de pied de page"><a href="{home}#catalogue">Catalogue</a><a href="{home}#mission">Notre mission</a><a href="{home}#accueil">Accueil</a></nav></div><div class="footer-bottom"><span>© 2026 Institut de l’Excellence · Tous droits réservés sur les ouvrages.</span><span class="site-visits" data-visit-counter="institut-excellence-v1" data-visit-key="site-visits">Visites du site : <strong data-visit-count>—</strong></span></div></div></footer><div class="toast" id="toast" role="status" aria-live="polite"></div>'''
+    vids=f'{prefix}videos/index.html'
+    return f'''<footer class="footer"><div class="container"><div class="footer-top"><div><a class="brand" href="{home}"><span class="brand-mark">{ICON}</span><span><span class="brand-name">Institut de l’Excellence</span><span class="brand-sub">Maison d’édition</span></span></a><p class="footer-text">Des ouvrages de transmission et de réflexion, proposés en lecture et en téléchargement gratuits.</p></div><nav class="footer-nav" aria-label="Liens de pied de page"><a href="{home}#catalogue">Catalogue</a><a href="{vids}">Vidéos</a><a href="{home}#mission">Notre mission</a><a href="{home}#accueil">Accueil</a></nav></div><div class="footer-bottom"><span>© 2026 Institut de l’Excellence · Tous droits réservés sur les ouvrages.</span><span class="site-visits" data-visit-counter="institut-excellence-v1" data-visit-key="site-visits">Visites du site : <strong data-visit-count>—</strong></span></div></div></footer><div class="toast" id="toast" role="status" aria-live="polite"></div>'''
 
-def shell(title,description,url,og,content,prefix='',lang='fr',alternates=None):
+def shell(title,description,url,og,content,prefix='',lang='fr',alternates=None,body_class='',section='home'):
     html_attr='lang="ar" dir="rtl"' if lang=='ar' else f'lang="{lang}"'
+    bcls=f' class="{h(body_class)}"' if body_class else ''
     return f'''<!DOCTYPE html><html {html_attr}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#163b33"><title>{h(title)}</title>
 {meta(title,description,url,og,lang,alternates)}
-<link rel="icon" href="{prefix}assets/img/favicon.svg" type="image/svg+xml"><link rel="manifest" href="{prefix}manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="{prefix}assets/css/style.css"></head><body>{header(prefix,lang)}{content}{footer(prefix,lang)}<script defer src="{prefix}assets/js/main.js"></script></body></html>'''
+<link rel="icon" href="{prefix}assets/img/favicon.svg" type="image/svg+xml"><link rel="manifest" href="{prefix}manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="{prefix}assets/css/style.css"></head><body{bcls}>{header(prefix,lang,section)}{content}{footer(prefix,lang)}<script defer src="{prefix}assets/js/main.js"></script></body></html>'''
 
 def format_excerpt(text):
     t=str(text).strip()
@@ -305,17 +465,9 @@ def audio_section_html(b,slug,prefix,ar,audio):
     play_svg='<svg class="ico-play" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.53.85l11.02-6.86a1 1 0 0 0 0-1.7L9.53 4.29A1 1 0 0 0 8 5.14Z"/></svg><svg class="ico-pause" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><rect x="6" y="4" width="4.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.5"/></svg>'
     return f'''<div class="book-audio-box" id="ecouter-livre" data-audio-player data-audio-slug="{h(slug)}" data-audio-src="{src}" data-audio-title="{title_h}" data-audio-author="{author_h}" data-audio-cover="{cover_abs}" data-audio-duration="{dur_sec}" data-audio-lang="{'ar' if ar else 'fr'}"><div class="book-audio-head"><div><span class="eyebrow">{eyebrow}</span><h2 class="serif">{heading}</h2><p class="book-audio-lead">{lead}</p></div><div class="book-audio-pills">{pills_html}</div></div><div class="audio-controls-bar"><div class="audio-primary-btns"><button type="button" class="audio-play-btn" data-audio-toggle aria-label="{h(play_lbl)}" aria-pressed="false">{play_svg}</button><button type="button" class="audio-skip-btn" dir="ltr" data-audio-skip="-15" aria-label="{h(back_lbl)}">−15s</button><button type="button" class="audio-skip-btn" dir="ltr" data-audio-skip="15" aria-label="{h(fwd_lbl)}">+15s</button></div><div class="audio-timeline" dir="ltr"><span class="audio-time" data-audio-current>00:00</span><input type="range" class="audio-seek" data-audio-seek min="0" max="1000" value="0" step="1" aria-label="{h(seek_lbl)}"><span class="audio-time" data-audio-total>{dur_clock}</span></div><div class="audio-extra-btns"><button type="button" class="audio-speed-btn" dir="ltr" data-audio-speed aria-label="{h(speed_lbl)}">1×</button><a class="audio-dl-link" href="{src}" download="{h(slug)}.mp3" rel="noopener">{dl_lbl}</a></div></div><div class="audio-footer-row"><span class="audio-status" data-audio-status role="status" aria-live="polite">{status_ready}</span><span class="audio-resume-pill" data-audio-resume hidden><span data-audio-resume-text></span> <button type="button" class="audio-reset-btn" data-audio-reset>{reset_lbl}</button></span></div><audio preload="none" data-audio-el></audio><noscript><audio controls preload="none" src="{src}" style="width:100%;margin-top:12px"></audio></noscript></div>'''
 
-def extract_yt_info(url):
-    u=str(url or '').strip()
-    if not u:return '',''
-    m=re.search(r'(?:youtube\.com/(?:shorts/|watch\?v=|embed/)|youtu\.be/)([A-Za-z0-9_-]{11})',u)
-    yt_id=m.group(1) if m else ''
-    is_short='/shorts/' in u.lower()
-    return yt_id,('short' if is_short else 'wide')
-
 def card(b,prefix='',ui_lang='fr'):
     ar=is_arabic_book(b)
-    has_vid=bool(b.get('lien_youtube') or b.get('video_mp4'))
+    has_vid=bool(b.get('lien_youtube') or b.get('video_mp4') or b['slug'] in videos_by_book)
     has_audio=bool(safe_audio_meta(b))
     if ar:
         badge=b.get('prix') or 'مدفوع' if is_paid(b) else 'مجاني'
@@ -511,9 +663,16 @@ def build_home(lang):
         f'<div class="marquee-group" aria-hidden="true">{releases_clone}</div>'
         f'</div></div></section>'
     ) if latest_books else ''
+    home_videos=[v for v in videos if safe_video_source(v) and (is_arabic_video(v) if lang=='ar' else True)]
+    if lang=='ar':
+        vid_lib_cta=f'<a class="btn btn-ghost-light" href="{prefix}ar/videos/index.html">مكتبة الفيديوهات 9/16 ({len(home_videos)}) ←</a>'
+    elif lang=='en':
+        vid_lib_cta=f'<a class="btn btn-ghost-light" href="{prefix}en/videos/index.html">9:16 Video Library ({len(home_videos)}) →</a>'
+    else:
+        vid_lib_cta=f'<a class="btn btn-ghost-light" href="{prefix}videos/index.html">Vidéothèque 9/16 ({len(home_videos)}) →</a>'
     content=f'''<main id="main"><section class="hero" id="accueil"><div class="container hero-grid"><div><span class="eyebrow">{t['hero_eyebrow']}</span><h1 class="serif">{t['hero_h1']}</h1><p class="hero-copy">{t['hero_copy']}</p><div class="hero-actions"><a class="btn btn-primary" href="#catalogue">{t['hero_cta1']} <span aria-hidden="true">{t['hero_arrow']}</span></a><a class="btn btn-video-hero" href="#presentation" data-play-promo><span class="play-dot" aria-hidden="true">▶</span> {t['hero_cta2']}</a><a class="btn btn-outline" href="#mission">{t['hero_cta3']}</a></div><div class="hero-notes"><span><span class="mini-check" aria-hidden="true">✦</span> {t['note1']}</span><span><span class="mini-check" aria-hidden="true">✦</span> {t['note2']}</span><span><span class="mini-check" aria-hidden="true">✦</span> {t['note3']}</span></div></div><div class="hero-art" aria-label="{h(t['hero_art_lbl'])}">{hero_imgs}<div class="hero-seal"><span aria-hidden="true">✦</span> {t['hero_seal']}</div></div></div></section>
 {releases_section}
-<section class="section video-showcase" id="presentation"><div class="container video-grid"><div class="video-copy"><span class="eyebrow">{t['vid_eyebrow']}</span><h2 class="serif">{t['vid_h2']}</h2><p class="video-lead">{t['vid_lead']}</p><ul class="video-points"><li><span aria-hidden="true">✦</span> {t['vid_p1']}</li><li><span aria-hidden="true">✦</span> {t['vid_p2']}</li><li><span aria-hidden="true">✦</span> {t['vid_p3']}</li></ul><div class="video-actions"><button type="button" class="btn btn-gold" data-play-promo><span aria-hidden="true">▶</span> {t['vid_btn']}</button><a class="btn btn-ghost-light" href="https://wa.me/?text={t['wa_vid']}" target="_blank" rel="noopener">{t['vid_wa']}</a></div><p class="video-stats" data-video-counter="promo-appel-lecture" data-video-ns="institut-excellence-v1"><span aria-hidden="true">◈</span> {t['vid_stats']} <strong data-video-count>—</strong> {t['vid_stats_end']}</p></div><div class="video-stage" data-promo-stage data-src-desktop="{prefix}assets/video/appel-lecture-16x9.mp4" data-src-mobile="{prefix}assets/video/appel-lecture-9x16.mp4" data-poster-desktop="{prefix}assets/video/poster-16x9.webp" data-poster-mobile="{prefix}assets/video/poster-9x16.webp"><button type="button" class="video-facade" data-promo-trigger aria-label="{h(t['vid_facade_lbl'])}"><picture><source media="(max-width: 680px)" srcset="{prefix}assets/video/poster-9x16.webp"><img src="{prefix}assets/video/poster-16x9.webp" alt="{h(t['vid_alt'])}" loading="lazy"></picture><span class="video-play-overlay"><span class="video-play-circle" aria-hidden="true">▶</span><span class="video-play-text"><strong>{t['vid_ov_title']}</strong><span>{t['vid_ov_sub']}</span></span></span></button><video class="video-player" data-promo-video controls playsinline preload="none" hidden></video><noscript><p class="video-noscript"><a href="{prefix}assets/video/appel-lecture-16x9.mp4">{t['vid_noscript']}</a></p></noscript></div></div></section>
+<section class="section video-showcase" id="presentation"><div class="container video-grid"><div class="video-copy"><span class="eyebrow">{t['vid_eyebrow']}</span><h2 class="serif">{t['vid_h2']}</h2><p class="video-lead">{t['vid_lead']}</p><ul class="video-points"><li><span aria-hidden="true">✦</span> {t['vid_p1']}</li><li><span aria-hidden="true">✦</span> {t['vid_p2']}</li><li><span aria-hidden="true">✦</span> {t['vid_p3']}</li></ul><div class="video-actions"><button type="button" class="btn btn-gold" data-play-promo><span aria-hidden="true">▶</span> {t['vid_btn']}</button>{vid_lib_cta}<a class="btn btn-ghost-light" href="https://wa.me/?text={t['wa_vid']}" target="_blank" rel="noopener">{t['vid_wa']}</a></div><p class="video-stats" data-video-counter="promo-appel-lecture" data-video-ns="institut-excellence-v1"><span aria-hidden="true">◈</span> {t['vid_stats']} <strong data-video-count>—</strong> {t['vid_stats_end']}</p></div><div class="video-stage" data-promo-stage data-src-desktop="{prefix}assets/video/appel-lecture-16x9.mp4" data-src-mobile="{prefix}assets/video/appel-lecture-9x16.mp4" data-poster-desktop="{prefix}assets/video/poster-16x9.webp" data-poster-mobile="{prefix}assets/video/poster-9x16.webp"><button type="button" class="video-facade" data-promo-trigger aria-label="{h(t['vid_facade_lbl'])}"><picture><source media="(max-width: 680px)" srcset="{prefix}assets/video/poster-9x16.webp"><img src="{prefix}assets/video/poster-16x9.webp" alt="{h(t['vid_alt'])}" loading="lazy"></picture><span class="video-play-overlay"><span class="video-play-circle" aria-hidden="true">▶</span><span class="video-play-text"><strong>{t['vid_ov_title']}</strong><span>{t['vid_ov_sub']}</span></span></span></button><video class="video-player" data-promo-video controls playsinline preload="none" hidden></video><noscript><p class="video-noscript"><a href="{prefix}assets/video/appel-lecture-16x9.mp4">{t['vid_noscript']}</a></p></noscript></div></div></section>
 <section class="section catalogue" id="catalogue"><div class="container"><div class="section-header"><div><span class="eyebrow">{t['cat_eyebrow']}</span><h2 class="serif">{t['cat_h2']}</h2></div><p class="section-intro">{t['cat_intro']}</p></div><div class="toolbar"><div class="filters" role="group" aria-label="{h(t['filter_aria'])}">{filters}</div><label class="search" for="book-search"><span aria-hidden="true">⌕</span><span class="sr-only">{t['search_sr']}</span><input id="book-search" type="search" placeholder="{h(t['search_ph'])}" autocomplete="off"></label></div><p class="results-count" id="results-count" role="status" aria-live="polite">{t['results_init']}</p><div class="category-groups" id="books">{books_html}</div><div class="empty-state" id="empty-results"><p>{t['empty1']}</p><p>{t['empty2']}</p></div></div></section>
 <section class="section mission" id="mission"><div class="container"><div class="mission-grid"><div><span class="eyebrow">{t['mis_eyebrow']}</span><blockquote>{t['mis_quote']}</blockquote></div><div class="mission-copy"><p>{t['mis_p1']}</p><p>{t['mis_p2']}</p></div></div><div class="steps"><div class="step"><span class="step-symbol" aria-hidden="true">✧</span> {t['step1']}</div><div class="step"><span class="step-symbol" aria-hidden="true">◈</span> {t['step2']}</div><div class="step"><span class="step-symbol" aria-hidden="true">⌁</span> {t['step3']}</div></div></div></section>
 <section class="promise"><div class="container promise-grid"><div><span class="eyebrow">{t['pro_eyebrow']}</span><h2>{t['pro_h2']}</h2><p>{t['pro_p']}</p></div><div class="hero-actions"><a class="btn" href="#catalogue">{t['pro_cta']} <span aria-hidden="true">{t['hero_arrow']}</span></a><a class="btn btn-outline" href="https://wa.me/?text={t['wa_home']}" target="_blank" rel="noopener">{t['vid_wa']}</a></div></div></section></main>'''
@@ -522,6 +681,308 @@ def build_home(lang):
 
 for hl in ('fr','en','ar'):
     build_home(hl)
+
+VIDEOS_ALTERNATES=[('fr','/videos/'),('en','/en/videos/'),('ar','/ar/videos/'),('x-default','/videos/')]
+BOOK_VIDEO_ROW_LABEL={'fr':'Livres en vidéo','en':'Books in Video','ar':'كتب بالفيديو'}
+
+def build_videos_page(lang):
+    prefix='../' if lang=='fr' else '../../'
+    url='/videos/' if lang=='fr' else f'/{lang}/videos/'
+    out=(ROOT/'videos'/'index.html') if lang=='fr' else (ROOT/lang/'videos'/'index.html')
+    cats=CATEGORIES_BY_LANG[lang]
+    cat_labels={k:l for k,l in cats[1:]}
+    cat_labels['autres']=OTHER_CAT_LABEL[lang]
+    seen_cats={k for k,_ in cats[1:]}
+    pool=[]
+    for v in videos:
+        if lang=='ar' and not is_arabic_video(v):continue
+        src=safe_video_source(v,prefix)
+        if not src:continue
+        pool.append((v,src))
+    if lang=='ar':
+        tx={
+            'page_title':'مكتبة الفيديوهات 9/16 | معهد الإحسان لتعليم القرآن',
+            'page_desc':'مقاطع مرئية قصيرة عمودية 9/16 في علوم القرآن والقراءات والتزكية والسيرة، وكتب المعهد بالفيديو مجانًا وبدون إعلانات أو ملفات تعريف ارتباط.',
+            'eyebrow':'مكتبة مرئية · صيغة عمودية 9/16',
+            'spot_eyebrow':'مختار لك · عرض مميز',
+            'watch':'تشغيل الفيديو',
+            'read_book':'استعراض الكتاب',
+            'share':'مشاركة',
+            'all':'الكل',
+            'filter_aria':'تصفية الفيديوهات حسب الموضوع',
+            'search_sr':'ابحث عن فيديو',
+            'search_ph':'ابحث عن فيديو أو كتاب…',
+            'count_init':lambda n:f'{n} {"فيديوهات متاحة" if n>1 else "فيديو متاح"}',
+            'count_res':lambda n:f'{n} {"نتائج" if n>1 else "نتيجة"}',
+            'empty1':'لا يوجد فيديو يطابق هذا البحث.',
+            'empty2':'جرّب كلمة أخرى أو اختر «الكل».',
+            'row_empty':'ستُضاف فيديوهات جديدة قريبًا إن شاء الله.',
+            'prev_row':'تمرير لليمين',
+            'next_row':'تمرير لليسار',
+            'close':'إغلاق المشغل',
+            'prev':'السابق',
+            'next':'التالي',
+            'dl':'↓ تحميل MP4',
+            'yt_open':'فتح على يوتيوب ↗',
+            'views':'مشاهدة',
+            'book_badge':'كتاب',
+            'audio_tag':'صوتي متاح',
+            'book_assoc':'الكتاب المرتبط',
+            'read_pdf':'اقرأ الكتاب / PDF',
+            'yt_tag':'يوتيوب',
+            'no_cookie':'تشغيل عند الطلب · بدون ملفات تعريف ارتباط',
+            'publisher':'معهد الإحسان لتعليم القرآن',
+        }
+    elif lang=='en':
+        tx={
+            'page_title':'9:16 Video Library | Al-Ihsan Institute',
+            'page_desc':'Short vertical 9:16 videos on Quranic sciences, spirituality, history, fiqh and education, plus books in video format — free and ad-free.',
+            'eyebrow':'Video Library · Vertical 9:16',
+            'spot_eyebrow':'Featured pick',
+            'watch':'Watch now',
+            'read_book':'View book',
+            'share':'Share',
+            'all':'All videos',
+            'filter_aria':'Filter videos by topic',
+            'search_sr':'Search for a video',
+            'search_ph':'Search a video or book…',
+            'count_init':lambda n:f'{n} video{"s" if n>1 else ""} available',
+            'count_res':lambda n:f'{n} result{"s" if n>1 else ""}',
+            'empty1':'No videos match this search.',
+            'empty2':'Try another keyword or select “All videos”.',
+            'row_empty':'New videos will be added soon.',
+            'prev_row':'Scroll left',
+            'next_row':'Scroll right',
+            'close':'Close player',
+            'prev':'Previous',
+            'next':'Next',
+            'dl':'↓ Download MP4',
+            'yt_open':'Open on YouTube ↗',
+            'views':'views',
+            'book_badge':'Book',
+            'audio_tag':'Audio available',
+            'book_assoc':'Linked book',
+            'read_pdf':'Open book / PDF',
+            'yt_tag':'YouTube',
+            'no_cookie':'Load on click · 0 cookies',
+            'publisher':'Al-Ihsan Institute',
+        }
+    else:
+        tx={
+            'page_title':'Vidéothèque 9/16 | Institut de l’Excellence',
+            'page_desc':'Vidéos courtes verticales au format 9/16 : sciences du Coran, spiritualité, histoire, fiqh, éducation et livres en vidéo — accès libre, sans publicité ni cookie.',
+            'eyebrow':'Vidéothèque · Format vertical 9/16',
+            'spot_eyebrow':'À la une',
+            'watch':'Regarder',
+            'read_book':'Voir le livre',
+            'share':'Partager',
+            'all':'Tout',
+            'filter_aria':'Filtrer les vidéos par thématique',
+            'search_sr':'Rechercher une vidéo',
+            'search_ph':'Rechercher une vidéo ou un livre…',
+            'count_init':lambda n:f'{n} vidéo{"s" if n>1 else ""} disponible{"s" if n>1 else ""}',
+            'count_res':lambda n:f'{n} résultat{"s" if n>1 else ""}',
+            'empty1':'Aucune vidéo ne correspond à cette recherche.',
+            'empty2':'Essayez un autre mot ou sélectionnez « Tout ».',
+            'row_empty':'De nouvelles vidéos seront ajoutées très bientôt.',
+            'prev_row':'Défiler à gauche',
+            'next_row':'Défiler à droite',
+            'close':'Fermer le lecteur',
+            'prev':'Précédente',
+            'next':'Suivante',
+            'dl':'↓ Télécharger MP4',
+            'yt_open':'Ouvrir sur YouTube ↗',
+            'views':'vues',
+            'book_badge':'Livre',
+            'audio_tag':'Audio dispo',
+            'book_assoc':'Ouvrage associé',
+            'read_pdf':'Lire le livre / PDF',
+            'yt_tag':'YouTube',
+            'no_cookie':'Chargement au clic · 0 cookie',
+            'publisher':'Institut de l’Excellence',
+        }
+    payload_items=[]
+    for v,src in pool:
+        slug=v['slug']
+        raw_cat=str(v.get('categorie_id') or 'autres')
+        cat_id=raw_cat if raw_cat in seen_cats else 'autres'
+        poster=resolve_video_poster(v,prefix)
+        lslug=str(v.get('livre_slug') or '').strip()
+        linked=books_by_slug.get(lslug) if lslug else None
+        book_obj=None
+        if linked:
+            book_obj={
+                'slug':linked['slug'],
+                'titre':linked['titre'],
+                'cover':prefix+linked['cover'],
+                'url':f"{prefix}livres/{linked['slug']}/",
+                'hasAudio':bool(safe_audio_meta(linked)),
+                'pages':linked.get('pages',0),
+            }
+        is_ar_t=any('\u0600'<=c<='\u06ff' for c in str(v.get('titre','')))
+        payload_items.append({
+            'slug':slug,
+            'titre':v.get('titre',''),
+            'accroche':v.get('accroche',''),
+            'description':v.get('description',''),
+            'catId':cat_id,
+            'catLabel':cat_labels.get(cat_id,OTHER_CAT_LABEL[lang]),
+            'langue':v.get('langue',''),
+            'duree':v.get('duree',''),
+            'dureeSec':int(v.get('duree_sec') or 0),
+            'date':v.get('date',''),
+            'kind':src['kind'],
+            'src':src['src'],
+            'rawSrc':src['raw_src'],
+            'ytId':src['yt_id'],
+            'poster':poster,
+            'isArTitle':is_ar_t,
+            'featured':bool(v.get('mise_en_avant')),
+            'book':book_obj,
+            'search':' '.join([
+                str(v.get('titre','')),
+                str(v.get('accroche','')),
+                str(v.get('description','')),
+                cat_labels.get(cat_id,''),
+                str(v.get('langue','')),
+                linked['titre'] if linked else '',
+                linked.get('auteur','') if linked else '',
+            ]),
+        })
+
+    def render_card(it,playlist_key):
+        dir_attr=' dir="rtl"' if it['isArTitle'] else ' dir="ltr"'
+        badges=[]
+        if it['duree']:badges.append(f'<span class="vf-dur">{h(it["duree"])}</span>')
+        if it['book']:badges.append(f'<span class="vf-book-tag">✦ {h(tx["book_badge"])}</span>')
+        elif it['kind']=='youtube':badges.append(f'<span class="vf-yt-tag">{h(tx["yt_tag"])}</span>')
+        badges_html=''.join(badges)
+        meta_sub=f"{h(it['catLabel'])}"+(f" · {h(it['langue'])}" if it['langue'] else '')
+        return (
+            f'<button type="button" class="vf-card" data-video-open="{h(it["slug"])}" data-playlist="{h(playlist_key)}" '
+            f'aria-label="{h(tx["watch"])} : {h(it["titre"])}">'
+            f'<img class="vf-card-img" src="{h(it["poster"])}" alt="{h(it["titre"])}" loading="lazy">'
+            f'<span class="vf-card-top">{badges_html}</span>'
+            f'<span class="vf-card-play" aria-hidden="true"><span>▶</span></span>'
+            f'<span class="vf-card-scrim"><strong class="vf-card-title"{dir_attr}>{h(it["titre"])}</strong>'
+            f'<span class="vf-card-meta">{meta_sub}</span></span></button>'
+        )
+
+    rows=[]
+    book_vids=[it for it in payload_items if it['book']]
+    if book_vids:
+        rows.append(('livres',BOOK_VIDEO_ROW_LABEL[lang],book_vids))
+    for key,label in cats[1:]:
+        items_in_cat=[it for it in payload_items if it['catId']==key]
+        if items_in_cat:
+            rows.append((key,label,items_in_cat))
+    other_items=[it for it in payload_items if it['catId']=='autres']
+    if other_items:
+        rows.append(('autres',OTHER_CAT_LABEL[lang],other_items))
+
+    filter_pills=[f'<button type="button" class="vf-pill" data-vfilter="tout" aria-pressed="true">{h(tx["all"])}</button>']
+    if book_vids:
+        filter_pills.append(f'<button type="button" class="vf-pill" data-vfilter="livres" aria-pressed="false">✦ {h(BOOK_VIDEO_ROW_LABEL[lang])}</button>')
+    for key,label in cats[1:]:
+        if any(it['catId']==key for it in payload_items):
+            filter_pills.append(f'<button type="button" class="vf-pill" data-vfilter="{h(key)}" aria-pressed="false">{h(label)}</button>')
+    if other_items:
+        filter_pills.append(f'<button type="button" class="vf-pill" data-vfilter="autres" aria-pressed="false">{h(OTHER_CAT_LABEL[lang])}</button>')
+
+    spotlight=next((it for it in payload_items if it['featured']),payload_items[0] if payload_items else None)
+    if spotlight:
+        sp_dir=' dir="rtl"' if spotlight['isArTitle'] else ' dir="ltr"'
+        sp_book_btn=f'<a class="btn btn-ghost-light" href="{h(spotlight["book"]["url"])}">{h(tx["read_book"])}</a>' if spotlight['book'] else ''
+        sp_meta=[f'<span>{h(spotlight["catLabel"])}</span>']
+        if spotlight['duree']:sp_meta.append(f'<span>{h(spotlight["duree"])}</span>')
+        if spotlight['langue']:sp_meta.append(f'<span>{h(spotlight["langue"])}</span>')
+        if spotlight['book']:sp_meta.append(f'<span class="vf-hero-book-pill">✦ {h(tx["book_badge"])}</span>')
+        hero_html=f'''<section class="vf-hero"><div class="container vf-hero-grid"><div class="vf-hero-copy"><span class="eyebrow">{h(tx['eyebrow'])}</span><p class="vf-spot-label">◈ {h(tx['spot_eyebrow'])}</p><h1 class="vf-hero-title"{sp_dir}>{h(spotlight['titre'])}</h1><p class="vf-hero-desc"{sp_dir}>{h(spotlight['accroche'] or spotlight['description'])}</p><div class="vf-hero-meta">{''.join(sp_meta)}</div><div class="vf-hero-actions"><button type="button" class="btn btn-gold" data-video-open="{h(spotlight['slug'])}" data-playlist="all"><span aria-hidden="true">▶</span> {h(tx['watch'])}</button>{sp_book_btn}<button type="button" class="btn btn-ghost-light" data-share data-title="{h(spotlight['titre'])}">{h(tx['share'])}</button></div></div><div class="vf-hero-poster-wrap"><button type="button" class="vf-hero-poster" data-video-open="{h(spotlight['slug'])}" data-playlist="all" aria-label="{h(tx['watch'])} : {h(spotlight['titre'])}"><img src="{h(spotlight['poster'])}" alt="{h(spotlight['titre'])}" loading="eager"><span class="vf-hero-poster-overlay"><span class="video-play-circle" aria-hidden="true">▶</span></span></button></div></div></section>'''
+    else:
+        hero_html=f'''<section class="vf-hero"><div class="container"><span class="eyebrow">{h(tx['eyebrow'])}</span><h1 class="vf-hero-title">{h(tx['page_title'].split('|')[0].strip())}</h1><p class="vf-hero-desc">{h(tx['row_empty'])}</p></div></section>'''
+
+    def fmt_row_count(c):
+        if lang=='ar':return f'{c} {"فيديوهات" if c>1 else "فيديو"}'
+        if lang=='en':return f'{c} video{"s" if c>1 else ""}'
+        return f'{c} vidéo{"s" if c>1 else ""}'
+
+    prev_arrow='→' if lang=='ar' else '←'
+    next_arrow='←' if lang=='ar' else '→'
+    rows_html=''.join(
+        f'<section class="vf-row" data-vrow="{h(rkey)}">'
+        f'<div class="vf-row-head"><div class="vf-row-title-wrap"><h2 class="vf-row-title serif">{h(rlabel)}</h2><span class="vf-row-count">{fmt_row_count(len(ritems))}</span></div>'
+        f'<div class="vf-row-arrows"><button type="button" class="vf-scroll-btn" data-vscroll="-1" aria-label="{h(tx["prev_row"])}">{prev_arrow}</button>'
+        f'<button type="button" class="vf-scroll-btn" data-vscroll="1" aria-label="{h(tx["next_row"])}">{next_arrow}</button></div></div>'
+        f'<div class="vf-track" tabindex="0" role="region" aria-label="{h(rlabel)}">{"".join(render_card(it,rkey) for it in ritems)}</div></section>'
+        for rkey,rlabel,ritems in rows
+    )
+
+    playlists={'all':[it['slug'] for it in payload_items]}
+    for rkey,_,ritems in rows:
+        playlists[rkey]=[it['slug'] for it in ritems]
+    data_payload={'lang':lang,'items':payload_items,'playlists':playlists,'i18n':{
+        'watch':tx['watch'],'views':tx['views'],'audioTag':tx['audio_tag'],'bookAssoc':tx['book_assoc'],
+        'readPdf':tx['read_pdf'],'dl':tx['dl'],'ytOpen':tx['yt_open'],'noCookie':tx['no_cookie'],
+        'countRes':('فيديو' if lang=='ar' else ('results' if lang=='en' else 'résultats')),
+        'countOne':('نتيجة واحدة' if lang=='ar' else ('1 result' if lang=='en' else '1 résultat')),
+        'countMany':('{n} نتائج' if lang=='ar' else ('{n} results' if lang=='en' else '{n} résultats')),
+        'countInitMany':('{n} فيديوهات متاحة' if lang=='ar' else ('{n} videos available' if lang=='en' else '{n} vidéos disponibles')),
+        'countInitOne':('فيديو واحد متاح' if lang=='ar' else ('1 video available' if lang=='en' else '1 vidéo disponible')),
+    }}
+    data_json=json.dumps(data_payload,ensure_ascii=False).replace('</','<\\/')
+
+    content=f'''<main id="main" data-videos-app>
+{hero_html}
+<section class="vf-catalog"><div class="container">
+<div class="vf-toolbar"><div class="vf-filters" role="group" aria-label="{h(tx['filter_aria'])}">{''.join(filter_pills)}</div><label class="vf-search" for="video-search"><span aria-hidden="true">⌕</span><span class="sr-only">{h(tx['search_sr'])}</span><input id="video-search" type="search" placeholder="{h(tx['search_ph'])}" autocomplete="off"></label></div>
+<p class="vf-results-count" id="video-results-count" role="status" aria-live="polite">{h(tx['count_init'](len(payload_items)))}</p>
+<div class="vf-rows" id="video-rows">{rows_html}</div>
+<div class="vf-results-grid" id="video-results-grid" hidden></div>
+<div class="vf-empty" id="video-empty"{' hidden' if payload_items else ''}><p>{h(tx['empty1'] if payload_items else tx['row_empty'])}</p>{f"<p>{h(tx['empty2'])}</p>" if payload_items else ''}</div>
+</div></section>
+<div class="vf-modal" id="video-modal" role="dialog" aria-modal="true" aria-labelledby="vf-modal-title" hidden>
+<div class="vf-modal-backdrop" data-vf-close></div>
+<div class="vf-modal-dialog">
+<button type="button" class="vf-modal-close" data-vf-close aria-label="{h(tx['close'])}">✕</button>
+<div class="vf-modal-media"><div class="vf-stage" id="vf-stage"></div></div>
+<div class="vf-modal-info">
+<span class="eyebrow" id="vf-modal-cat"></span>
+<h2 class="vf-modal-title" id="vf-modal-title"></h2>
+<p class="vf-modal-desc" id="vf-modal-desc"></p>
+<div class="vf-modal-meta"><span id="vf-modal-dur" hidden></span><span id="vf-modal-lang" hidden></span><span id="vf-modal-views" hidden>◈ <strong data-vf-view-count>—</strong> {h(tx['views'])}</span></div>
+<div class="vf-modal-book" id="vf-modal-book" hidden>
+<img id="vf-modal-book-cover" src="" alt="" loading="lazy">
+<div class="vf-modal-book-body"><span class="vf-modal-book-label">{h(tx['book_assoc'])}</span><strong id="vf-modal-book-title"></strong><span class="vf-modal-book-audio" id="vf-modal-book-audio" hidden>🎧 {h(tx['audio_tag'])}</span><a class="btn btn-gold vf-modal-book-cta" id="vf-modal-book-link" href="#">{h(tx['read_pdf'])}</a></div>
+</div>
+<div class="vf-modal-actions">
+<a class="btn btn-ghost-light" id="vf-modal-dl" href="#" download hidden>{h(tx['dl'])}</a>
+<a class="btn btn-ghost-light" id="vf-modal-yt" href="#" target="_blank" rel="noopener" hidden>{h(tx['yt_open'])}</a>
+<button type="button" class="btn btn-ghost-light" id="vf-modal-share">{h(tx['share'])}</button>
+</div>
+<div class="vf-modal-nav">
+<button type="button" class="vf-nav-btn" id="vf-prev-btn">{prev_arrow} {h(tx['prev'])}</button>
+<button type="button" class="vf-nav-btn" id="vf-next-btn">{h(tx['next'])} {next_arrow}</button>
+</div>
+<p class="vf-modal-note">{h(tx['no_cookie'])}</p>
+</div></div></div>
+<script type="application/json" id="videos-data">{data_json}</script>
+</main>'''
+    ld_items=[]
+    for idx,it in enumerate(payload_items,1):
+        vo={'@type':'VideoObject','name':it['titre'],'description':it['description'] or it['accroche'] or it['titre'],'thumbnailUrl':absolute(it['poster'].replace(prefix,'/')) if not it['poster'].startswith('https://') else it['poster'],'inLanguage':'ar' if it['isArTitle'] else ('en' if lang=='en' else 'fr'),'publisher':{'@type':'Organization','name':tx['publisher']}}
+        if it['date']:vo['uploadDate']=f"{it['date']}-01"
+        if it['dureeSec']:vo['duration']=iso_duration(it['dureeSec'])
+        if it['kind']=='mp4':vo['contentUrl']=it['rawSrc'] if it['rawSrc'].startswith('https://') else absolute('/'+it['rawSrc'])
+        else:vo['embedUrl']=f"https://www.youtube-nocookie.com/embed/{it['ytId']}"
+        ld_items.append({'@type':'ListItem','position':idx,'item':vo})
+    schema={'@context':'https://schema.org','@type':'ItemList','name':tx['page_title'],'itemListElement':ld_items}
+    schema_tag='<script type="application/ld+json">'+json.dumps(schema,ensure_ascii=False).replace('</','<\\/')+'</script>'
+    out.parent.mkdir(parents=True,exist_ok=True)
+    page=shell(tx['page_title'],tx['page_desc'],url,f'assets/img/partage/videos-{lang}.jpg',content,prefix,lang,VIDEOS_ALTERNATES,body_class='page-videos',section='videos').replace('</head>',schema_tag+'</head>')
+    out.write_text(page,encoding='utf-8')
+
+for hl in ('fr','en','ar'):
+    build_videos_page(hl)
 
 for b in books:
     slug=b['slug'];prefix='../../'
@@ -533,10 +994,18 @@ for b in books:
     ar=is_arabic_book(b)
     lang='ar' if ar else 'fr'
     paid=is_paid(b)
+    linked_vid=videos_by_book.get(slug)
     yt_url=(b.get('lien_youtube') or '').strip()
-    yt_id,yt_fmt=extract_yt_info(yt_url)
     mp4_url=(b.get('video_mp4') or '').strip()
     mp4_fmt=(b.get('video_format') or 'short').strip()
+    if not mp4_url and not yt_url and linked_vid:
+        lv_src=safe_video_source(linked_vid)
+        if lv_src and lv_src['kind']=='mp4':
+            mp4_url=lv_src['raw_src']
+            mp4_fmt='short'
+        elif lv_src and lv_src['kind']=='youtube':
+            yt_url=lv_src['raw_src']
+    yt_id,yt_fmt=extract_yt_info(yt_url)
     mp4_src=(mp4_url if mp4_url.startswith('https://') else prefix+mp4_url) if mp4_url else ''
     audio=safe_audio_meta(b,prefix)
     audio_section=audio_section_html(b,slug,prefix,ar,audio)
@@ -604,9 +1073,9 @@ for b in books:
 (ROOT/'manifest.webmanifest').write_text(json.dumps({'name':'Institut de l’Excellence — Maison d’édition','short_name':'Institut Excellence','description':'Bibliothèque gratuite des ouvrages de l’Institut de l’Excellence','start_url':'/','display':'standalone','background_color':'#faf8f2','theme_color':'#163b33','icons':[{'src':'assets/img/favicon.svg','sizes':'any','type':'image/svg+xml'}]},ensure_ascii=False,indent=2),encoding='utf-8')
 (ROOT/'robots.txt').write_text('User-agent: *\nAllow: /\n'+(f'Sitemap: {SITE_URL}/sitemap.xml\n' if SITE_URL else ''),encoding='utf-8')
 if SITE_URL:
-    urls=[SITE_URL+'/',SITE_URL+'/en/',SITE_URL+'/ar/']+[SITE_URL+f'/livres/{b["slug"]}/' for b in books]
+    urls=[SITE_URL+'/',SITE_URL+'/en/',SITE_URL+'/ar/',SITE_URL+'/videos/',SITE_URL+'/en/videos/',SITE_URL+'/ar/videos/']+[SITE_URL+f'/livres/{b["slug"]}/' for b in books]
     (ROOT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{h(x)}</loc></url>' for x in urls)+'</urlset>',encoding='utf-8')
 else:
     (ROOT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<!-- Relancer python build.py --site-url https://votre-domaine pour générer le sitemap. -->\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>',encoding='utf-8')
-print(f"Site généré : {len(books)} ouvrages, {len(books)+3} pages HTML (FR, EN, AR).")
+print(f"Site généré : {len(books)} ouvrages, {len(videos)} vidéos, {len(books)+6} pages HTML (FR, EN, AR).")
 if not SITE_URL:print('Avant mise en ligne : ajouter --site-url https://domaine-publie pour les balises de partage absolues.')

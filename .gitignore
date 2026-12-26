@@ -22,3 +22,6 @@ nouveaux-livres/.lock
 # Génération audio locale (les MP3 publiés sont hébergés sur GitHub Releases, hors Git)
 .audio-cache/
 audio-out/
+# Vidéos de travail locales (les MP4 publiés sont hébergés sur GitHub Releases video-v1, hors Git)
+nouvelles-videos/brouillons/
+.video-cache/

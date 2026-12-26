@@ -6,6 +6,7 @@ on:
     paths:
       - 'nouveaux-livres/a-publier/**'
       - 'livres.json'
+      - 'videos.json'
       - 'build.py'
       - 'ingest.py'
   workflow_dispatch:

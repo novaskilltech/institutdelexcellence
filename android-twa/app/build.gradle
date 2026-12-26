@@ -1,0 +1,80 @@
+plugins {
+    id 'com.android.application'
+}
+
+def keystoreProps = new Properties()
+def keystorePropsFile = rootProject.file("keystore.properties")
+if (keystorePropsFile.exists()) {
+    keystorePropsFile.withInputStream { keystoreProps.load(it) }
+}
+
+def resolvedStoreFile = System.getenv("ANDROID_KEYSTORE_PATH") ?: keystoreProps.getProperty("storeFile")
+def resolvedStorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD") ?: keystoreProps.getProperty("storePassword")
+def resolvedKeyAlias = System.getenv("ANDROID_KEY_ALIAS") ?: keystoreProps.getProperty("keyAlias")
+def resolvedKeyPassword = System.getenv("ANDROID_KEY_PASSWORD") ?: keystoreProps.getProperty("keyPassword")
+def hasReleaseSigning = resolvedStoreFile && resolvedStorePassword && resolvedKeyAlias && resolvedKeyPassword
+
+android {
+    namespace 'fr.institutdelexcellence.app'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "fr.institutdelexcellence.app"
+        minSdk 21
+        targetSdk 35
+        versionCode 1
+        versionName "1.0.0"
+
+        resValue "string", "appName", "Institut Excellence"
+        resValue "string", "launcherName", "Institut Excellence"
+        resValue "string", "hostName", "institutdelexcellence.vercel.app"
+        resValue "string", "launchUrl", "https://institutdelexcellence.vercel.app/?source=twa"
+        resValue "string", "providerAuthority", "fr.institutdelexcellence.app.fileprovider"
+        resValue "string", "fallbackType", "customtabs"
+        resValue "string", "orientation", "default"
+        resValue "string", "assetStatements",
+                '[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"web","site":"https://institutdelexcellence.vercel.app"}}]'
+    }
+
+    signingConfigs {
+        release {
+            if (hasReleaseSigning) {
+                storeFile rootProject.file(resolvedStoreFile)
+                storePassword resolvedStorePassword
+                keyAlias resolvedKeyAlias
+                keyPassword resolvedKeyPassword
+                enableV1Signing true
+                enableV2Signing true
+                enableV3Signing true
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
+        }
+        debug {
+            applicationIdSuffix ".debug"
+            versionNameSuffix "-debug"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.2'
+}

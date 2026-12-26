@@ -26,3 +26,14 @@ audio-out/
 nouvelles-videos/brouillons/
 nouvelles-videos/a-publier/*.mp4
 .video-cache/
+# Android TWA — secrets de signature, artefacts Gradle et APK compilés (NE JAMAIS COMMITER)
+*.jks
+*.keystore
+keystore.properties
+android-twa/.secrets/
+android-twa/keystore.properties
+android-twa/local.properties
+android-twa/.gradle/
+android-twa/build/
+android-twa/app/build/
+dist-apk/

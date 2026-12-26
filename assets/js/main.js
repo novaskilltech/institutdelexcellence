@@ -36,14 +36,13 @@
     const done=sessionStorage.getItem(flag);
     (done?readCount(ns,key):hitCount(ns,key)).then(v=>{if(v!==null&&out){out.textContent=fmt(v);if(!done)sessionStorage.setItem(flag,'1');}});
   }
-  const dlEl=document.querySelector('[data-dl-counter]');
-  if(dlEl){
+  document.querySelectorAll('[data-dl-counter]').forEach(dlEl=>{
     const ns=dlEl.dataset.dlNs||'institut-excellence-v1',slug=dlEl.dataset.dlCounter,key=safeKey('dl-'+slug),out=dlEl.querySelector('[data-dl-count]');
     readCount(ns,key).then(v=>{if(v!==null&&out)out.textContent=fmt(v);});
-    document.querySelectorAll('[data-dl-trigger]').forEach(el=>el.addEventListener('click',()=>{
+    document.querySelectorAll(`[data-dl-trigger="${slug}"]`).forEach(el=>el.addEventListener('click',()=>{
       hitCount(ns,key).then(v=>{if(v!==null&&out)out.textContent=fmt(v);});
     }));
-  }
+  });
   const promoStage=document.querySelector('[data-promo-stage]');
   if(promoStage){
     const facade=promoStage.querySelector('[data-promo-trigger]'),video=promoStage.querySelector('[data-promo-video]'),vStat=document.querySelector('[data-video-counter]'),vOut=vStat?.querySelector('[data-video-count]');
@@ -558,4 +557,54 @@
       if(bySlug[hSlug])openVideo(hSlug,'all');
     }
   }
+  /* PWA : détection mode standalone / Android TWA, Service Worker et installation guidée */
+  const isStandalone=Boolean(
+    window.matchMedia?.('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true ||
+    document.referrer.startsWith('android-app://')
+  );
+  if(isStandalone)document.documentElement.classList.add('is-standalone-app');
+  if('serviceWorker' in navigator && /^https?:$/i.test(location.protocol)){
+    window.addEventListener('load',()=>{
+      navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{});
+    });
+  }
+  let deferredInstallPrompt=null;
+  const pwaInstallBtns=[...document.querySelectorAll('[data-pwa-install]')];
+  const pwaHints=[...document.querySelectorAll('[data-pwa-hint]')];
+  const isIos=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+  const showInstallHint=text=>{
+    pwaHints.forEach(el=>{el.textContent=text;el.hidden=false;});
+  };
+  window.addEventListener('beforeinstallprompt',e=>{
+    e.preventDefault();
+    deferredInstallPrompt=e;
+  });
+  window.addEventListener('appinstalled',()=>{
+    deferredInstallPrompt=null;
+    document.documentElement.classList.add('is-standalone-app');
+    const msg=pageLang==='ar'?'تم تثبيت التطبيق بنجاح على جهازك.':(pageLang==='en'?'App installed successfully on your device.':'Application installée sur votre appareil.');
+    notify(msg);
+  });
+  pwaInstallBtns.forEach(btn=>btn.addEventListener('click',async()=>{
+    if(deferredInstallPrompt){
+      deferredInstallPrompt.prompt();
+      try{await deferredInstallPrompt.userChoice;}catch{}
+      deferredInstallPrompt=null;
+      return;
+    }
+    if(isIos){
+      showInstallHint(pageLang==='ar'
+        ?'على آيفون / آيباد: افتح الصفحة في Safari ثم اضغط على زر المشاركة (↑) واختر «إضافة إلى الشاشة الرئيسية».'
+        :(pageLang==='en'
+          ?'On iPhone / iPad: open in Safari, tap the Share button (↑), then choose “Add to Home Screen”.'
+          :'Sur iPhone / iPad : ouvrez dans Safari, touchez le bouton Partager (↑), puis « Sur l’écran d’accueil ».'));
+      return;
+    }
+    showInstallHint(pageLang==='ar'
+      ?'لتثبيت التطبيق من المتصفح: افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»، أو حمّل ملف APK أعلاه لأندرويد.'
+      :(pageLang==='en'
+        ?'To install from your browser: open the browser menu (⋮) and tap “Install app” / “Add to Home screen”, or download the Android APK above.'
+        :'Pour installer depuis votre navigateur : ouvrez le menu (⋮) puis choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil », ou téléchargez directement l’APK Android ci-dessus.'));
+  }));
 })();

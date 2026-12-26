@@ -1,0 +1,14 @@
+[
+    {
+        "target":  {
+                       "sha256_cert_fingerprints":  [
+                                                        "37:B9:97:D0:9D:58:A3:6D:50:0E:DF:C3:8F:B5:E6:BF:A5:E9:2F:B9:81:96:C2:E4:E9:AF:51:E9:1E:47:17:8E"
+                                                    ],
+                       "namespace":  "android_app",
+                       "package_name":  "fr.institutdelexcellence.app"
+                   },
+        "relation":  [
+                         "delegate_permission/common.handle_all_urls"
+                     ]
+    }
+]

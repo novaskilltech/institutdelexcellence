@@ -44,3 +44,19 @@ Avec Git installé :
 - **macOS/Linux** : depuis le dossier extrait, exécuter `sh scripts/publier-github.sh`.
 
 Les ouvrages PDF sont stockés dans le dépôt, non via Git LFS : chaque fichier est inférieur à la limite standard de GitHub. Ne pas publier de clés API ni de données personnelles dans ce dépôt public.
+
+## Application mobile (PWA + APK Android TWA)
+
+Le site est installable en **PWA** (Android, iOS, bureau) grâce à `manifest.webmanifest`, `sw.js`, `offline.html` et aux icônes générées dans `assets/img/icons/`.
+
+Un projet **Android Trusted Web Activity (TWA)** léger (`android-twa/`) permet de compiler un APK Android signé (~0,7 Mo) qui reste automatiquement synchronisé avec le catalogue en ligne :
+
+```powershell
+# Générer l'APK signé localement dans dist-apk/institut-excellence.apk
+./scripts/build-apk.ps1
+
+# Générer et publier dans la GitHub Release apk-v1
+./scripts/build-apk.ps1 -PublishRelease
+```
+
+Voir [`android-twa/README.md`](android-twa/README.md) pour la sauvegarde du keystore (hors Git) et le build automatique via GitHub Actions (`.github/workflows/build-apk.yml`).

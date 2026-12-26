@@ -12,6 +12,8 @@ parser=argparse.ArgumentParser()
 parser.add_argument('--site-url',default='',help='URL absolue du site pour les métadonnées sociales (facultatif avant déploiement).')
 args=parser.parse_args()
 SITE_URL=(args.site_url or os.environ.get('SITE_URL','')).rstrip('/')
+APK_DOWNLOAD_URL=os.environ.get('APK_DOWNLOAD_URL','https://github.com/novaskilltech/institutdelexcellence/releases/download/apk-v1/institut-excellence.apk').strip()
+APP_VERSION='1.0.0'
 books=json.loads((ROOT/'livres.json').read_text(encoding='utf-8'))
 videos_path=ROOT/'videos.json'
 videos=json.loads(videos_path.read_text(encoding='utf-8')) if videos_path.is_file() else []
@@ -297,6 +299,46 @@ try:
         vog=og_video_image(hl)
         vog.save(ROOT/'assets/img/partage'/f'videos-{hl}.jpg',quality=89,optimize=True)
         vog.save(ROOT/'assets/img/partage'/f'videos-{hl}.png',optimize=True)
+
+    # Icônes PWA & Android (192/512 standard, maskable safe-zone, Apple 180, splash 512)
+    def generate_pwa_icons():
+        icons_dir=ROOT/'assets/img/icons'
+        icons_dir.mkdir(parents=True,exist_ok=True)
+        favicon_svg=ROOT/'assets/img/favicon.svg'
+        targets=['icon-192.png','icon-512.png','icon-maskable-192.png','icon-maskable-512.png','apple-touch-icon.png','splash-512.png']
+        if favicon_svg.is_file() and all((icons_dir/name).is_file() for name in targets):
+            svg_mtime=favicon_svg.stat().st_mtime
+            if all((icons_dir/name).stat().st_mtime>=svg_mtime for name in targets):
+                return
+        try:
+            import fitz
+        except ImportError:
+            return
+        if not favicon_svg.is_file():
+            return
+        svg_raw=favicon_svg.read_text(encoding='utf-8')
+        # Emblème seul sans fond arrondi (pour maskable, Apple et splash screen)
+        emblem_svg=re.sub(r'<rect[^>]*/>','',svg_raw)
+        def render_svg(svg_text,size):
+            with fitz.open(stream=svg_text.encode('utf-8'),filetype='svg') as sdoc:
+                page=sdoc[0]
+                scale=size/max(page.rect.width,page.rect.height,1)
+                pix=page.get_pixmap(matrix=fitz.Matrix(scale,scale),alpha=True)
+            return Image.frombytes('RGBA',(pix.width,pix.height),pix.samples).resize((size,size),Image.Resampling.LANCZOS)
+        def compose_fullbleed(size,emblem_ratio):
+            canvas=Image.new('RGBA',(size,size),(22,59,51,255))
+            esize=int(round(size*emblem_ratio))
+            emblem=render_svg(emblem_svg,esize)
+            off=(size-esize)//2
+            canvas.alpha_composite(emblem,(off,off))
+            return canvas.convert('RGB')
+        render_svg(svg_raw,192).save(icons_dir/'icon-192.png',optimize=True)
+        render_svg(svg_raw,512).save(icons_dir/'icon-512.png',optimize=True)
+        compose_fullbleed(192,0.72).save(icons_dir/'icon-maskable-192.png',optimize=True)
+        compose_fullbleed(512,0.72).save(icons_dir/'icon-maskable-512.png',optimize=True)
+        compose_fullbleed(180,0.82).save(icons_dir/'apple-touch-icon.png',optimize=True)
+        render_svg(emblem_svg,512).save(icons_dir/'splash-512.png',optimize=True)
+    generate_pwa_icons()
 except ImportError:
     print('Pillow absent : prévisualisations OpenGraph non régénérées')
 
@@ -357,21 +399,21 @@ def footer(prefix,lang='fr'):
     if lang=='ar':
         home=f'{prefix}ar/index.html'
         vids=f'{prefix}ar/videos/index.html'
-        return f'''<footer class="footer"><div class="container"><div class="footer-top"><div><a class="brand" href="{home}"><span class="brand-mark">{ICON}</span><span><span class="brand-name">معهد الإحسان لتعليم القرآن</span><span class="brand-sub">دار نشر</span></span></a><p class="footer-text">مؤلفات في النقل والتفكر، متاحة للقراءة والتحميل مجانًا.</p></div><nav class="footer-nav" aria-label="روابط التذييل"><a href="{home}#catalogue">الفهرس</a><a href="{vids}">الفيديوهات</a><a href="{home}#mission">رسالتنا</a><a href="{home}#accueil">الرئيسية</a></nav></div><div class="footer-bottom"><span>© 2026 معهد الإحسان لتعليم القرآن · جميع الحقوق محفوظة على المؤلفات.</span><span class="site-visits" data-visit-counter="institut-excellence-v1" data-visit-key="site-visits">زيارات الموقع : <strong data-visit-count>—</strong></span></div></div></footer><div class="toast" id="toast" role="status" aria-live="polite"></div>'''
+        return f'''<footer class="footer"><div class="container"><div class="footer-top"><div><a class="brand" href="{home}"><span class="brand-mark">{ICON}</span><span><span class="brand-name">معهد الإحسان لتعليم القرآن</span><span class="brand-sub">دار نشر</span></span></a><p class="footer-text">مؤلفات في النقل والتفكر، متاحة للقراءة والتحميل مجانًا.</p></div><nav class="footer-nav" aria-label="روابط التذييل"><a href="{home}#catalogue">الفهرس</a><a href="{vids}">الفيديوهات</a><a href="{home}#application">تطبيق الهاتف</a><a href="{home}#mission">رسالتنا</a><a href="{home}#accueil">الرئيسية</a></nav></div><div class="footer-bottom"><span>© 2026 معهد الإحسان لتعليم القرآن · جميع الحقوق محفوظة على المؤلفات.</span><span class="site-visits" data-visit-counter="institut-excellence-v1" data-visit-key="site-visits">زيارات الموقع : <strong data-visit-count>—</strong></span></div></div></footer><div class="toast" id="toast" role="status" aria-live="polite"></div>'''
     if lang=='en':
         home=f'{prefix}en/index.html'
         vids=f'{prefix}en/videos/index.html'
-        return f'''<footer class="footer"><div class="container"><div class="footer-top"><div><a class="brand" href="{home}"><span class="brand-mark">{ICON}</span><span><span class="brand-name">Al-Ihsan Institute</span><span class="brand-sub">Publishing House</span></span></a><p class="footer-text">Works of transmission and reflection, freely available to read and download.</p></div><nav class="footer-nav" aria-label="Footer links"><a href="{home}#catalogue">Catalogue</a><a href="{vids}">Videos</a><a href="{home}#mission">Our mission</a><a href="{home}#accueil">Home</a></nav></div><div class="footer-bottom"><span>© 2026 Al-Ihsan Institute · All rights reserved on publications.</span><span class="site-visits" data-visit-counter="institut-excellence-v1" data-visit-key="site-visits">Site visits: <strong data-visit-count>—</strong></span></div></div></footer><div class="toast" id="toast" role="status" aria-live="polite"></div>'''
+        return f'''<footer class="footer"><div class="container"><div class="footer-top"><div><a class="brand" href="{home}"><span class="brand-mark">{ICON}</span><span><span class="brand-name">Al-Ihsan Institute</span><span class="brand-sub">Publishing House</span></span></a><p class="footer-text">Works of transmission and reflection, freely available to read and download.</p></div><nav class="footer-nav" aria-label="Footer links"><a href="{home}#catalogue">Catalogue</a><a href="{vids}">Videos</a><a href="{home}#application">Mobile App</a><a href="{home}#mission">Our mission</a><a href="{home}#accueil">Home</a></nav></div><div class="footer-bottom"><span>© 2026 Al-Ihsan Institute · All rights reserved on publications.</span><span class="site-visits" data-visit-counter="institut-excellence-v1" data-visit-key="site-visits">Site visits: <strong data-visit-count>—</strong></span></div></div></footer><div class="toast" id="toast" role="status" aria-live="polite"></div>'''
     home=f'{prefix}index.html'
     vids=f'{prefix}videos/index.html'
-    return f'''<footer class="footer"><div class="container"><div class="footer-top"><div><a class="brand" href="{home}"><span class="brand-mark">{ICON}</span><span><span class="brand-name">Institut de l’Excellence</span><span class="brand-sub">Maison d’édition</span></span></a><p class="footer-text">Des ouvrages de transmission et de réflexion, proposés en lecture et en téléchargement gratuits.</p></div><nav class="footer-nav" aria-label="Liens de pied de page"><a href="{home}#catalogue">Catalogue</a><a href="{vids}">Vidéos</a><a href="{home}#mission">Notre mission</a><a href="{home}#accueil">Accueil</a></nav></div><div class="footer-bottom"><span>© 2026 Institut de l’Excellence · Tous droits réservés sur les ouvrages.</span><span class="site-visits" data-visit-counter="institut-excellence-v1" data-visit-key="site-visits">Visites du site : <strong data-visit-count>—</strong></span></div></div></footer><div class="toast" id="toast" role="status" aria-live="polite"></div>'''
+    return f'''<footer class="footer"><div class="container"><div class="footer-top"><div><a class="brand" href="{home}"><span class="brand-mark">{ICON}</span><span><span class="brand-name">Institut de l’Excellence</span><span class="brand-sub">Maison d’édition</span></span></a><p class="footer-text">Des ouvrages de transmission et de réflexion, proposés en lecture et en téléchargement gratuits.</p></div><nav class="footer-nav" aria-label="Liens de pied de page"><a href="{home}#catalogue">Catalogue</a><a href="{vids}">Vidéos</a><a href="{home}#application">Application Android</a><a href="{home}#mission">Notre mission</a><a href="{home}#accueil">Accueil</a></nav></div><div class="footer-bottom"><span>© 2026 Institut de l’Excellence · Tous droits réservés sur les ouvrages.</span><span class="site-visits" data-visit-counter="institut-excellence-v1" data-visit-key="site-visits">Visites du site : <strong data-visit-count>—</strong></span></div></div></footer><div class="toast" id="toast" role="status" aria-live="polite"></div>'''
 
 def shell(title,description,url,og,content,prefix='',lang='fr',alternates=None,body_class='',section='home'):
     html_attr='lang="ar" dir="rtl"' if lang=='ar' else f'lang="{lang}"'
     bcls=f' class="{h(body_class)}"' if body_class else ''
-    return f'''<!DOCTYPE html><html {html_attr}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#163b33"><title>{h(title)}</title>
+    return f'''<!DOCTYPE html><html {html_attr}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#163b33"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Institut Excellence"><title>{h(title)}</title>
 {meta(title,description,url,og,lang,alternates)}
-<link rel="icon" href="{prefix}assets/img/favicon.svg" type="image/svg+xml"><link rel="manifest" href="{prefix}manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="{prefix}assets/css/style.css"></head><body{bcls}>{header(prefix,lang,section)}{content}{footer(prefix,lang)}<script defer src="{prefix}assets/js/main.js"></script></body></html>'''
+<link rel="icon" href="{prefix}assets/img/favicon.svg" type="image/svg+xml"><link rel="icon" type="image/png" sizes="192x192" href="{prefix}assets/img/icons/icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="{prefix}assets/img/icons/apple-touch-icon.png"><link rel="manifest" href="{prefix}manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="{prefix}assets/css/style.css"></head><body{bcls}>{header(prefix,lang,section)}{content}{footer(prefix,lang)}<script defer src="{prefix}assets/js/main.js"></script></body></html>'''
 
 def format_excerpt(text):
     t=str(text).strip()
@@ -587,6 +629,13 @@ def build_home(lang):
             'step1':'تعليم ميسّر','step2':'مصادر ومراجع موثّقة','step3':'نشر حر ومجاني',
             'pro_eyebrow':'مكتبة مفتوحة للجميع','pro_h2':'كتاب واحد قد يصنع الفارق.','pro_p':'اختر عنوانًا، واقرأه مباشرة، أو حمّل نسخة PDF، أو شارك المعهد مع غيرك.',
             'pro_cta':'تصفّح الفهرس',
+            'app_eyebrow':'تطبيق الهاتف · أندرويد & PWA','app_h2':'تصفّح المكتبة من <em>تطبيق الهاتف</em>.',
+            'app_lead':'ثبّت تطبيق المعهد مجانًا على هاتفك (أندرويد أو آيفون) للوصول السريع بملء الشاشة، مع تحديث تلقائي لجميع الإصدارات الجديدة والكتب الصوتية.',
+            'app_p1':'ملف APK خفيف جدًا (< 1 م.ب) · بدون إعلانات وبدون حساب','app_p2':'تحديث تلقائي للكتب الجديدة دون إعادة التثبيت','app_p3':'استماع صوتي في الخلفية وتصفح سريع للهاتف',
+            'app_pwa_btn':'تثبيت تطبيق الويب (PWA)','app_apk_btn':f'تحميل ملف APK لأندرويد (v{APP_VERSION})',
+            'app_dl_lbl':'تحميل للتطبيق','app_guide_sum':'كيف أثبّت ملف APK على أندرويد؟ (3 خطوات)',
+            'app_s1':'اضغط على «تحميل ملف APK لأندرويد» وانتظر اكتمال التنزيل.','app_s2':'افتح الملف المُنزّل <code>institut-excellence.apk</code> واسمح بالتثبيت من متصفحك عند الطلب.','app_s3':'افتح «Institut Excellence» من الشاشة الرئيسية واستمتع بالمكتبة بملء الشاشة.',
+            'app_badge':'v'+APP_VERSION+' · APK أندرويد & PWA',
             'wa_home':quote(f"معهد الإحسان لتعليم القرآن — دار نشر: كتب في علوم القرآن والقراءات والتزكية مجانًا {absolute('/ar/')}" if SITE_URL else "معهد الإحسان لتعليم القرآن — دار نشر"),
             'wa_vid':quote(f"«اقرأ!» تعرّف في 3 دقائق على إصدارات المعهد ({len(books)} كتابًا مجانًا بصيغة PDF): {absolute('/ar/#presentation')}" if SITE_URL else "فيديو تعريفي — معهد الإحسان لتعليم القرآن"),
         }
@@ -618,6 +667,13 @@ def build_home(lang):
             'step1':'Accessible pedagogy','step2':'Reliable sources & references','step3':'Free transmission',
             'pro_eyebrow':'An open library','pro_h2':'One book can make the difference.','pro_p':'Pick a title, read it online, download its PDF, or share Al-Ihsan Institute with others.',
             'pro_cta':'Browse catalogue',
+            'app_eyebrow':'Mobile App · Android APK & PWA','app_h2':'Carry the library in our <em>mobile app</em>.',
+            'app_lead':'Install Al-Ihsan Institute for free on Android or iPhone for full-screen reading, background audiobooks, and automatic updates whenever new titles are released.',
+            'app_p1':'Ultra-light APK (< 1 MB) · No ads, no account required','app_p2':'Catalogue updates automatically with no re-install','app_p3':'Full-screen mode, background audio & fast mobile access',
+            'app_pwa_btn':'Install Web App (PWA)','app_apk_btn':f'Download Android APK (v{APP_VERSION})',
+            'app_dl_lbl':'APK downloads','app_guide_sum':'How to install the Android APK? (3 quick steps)',
+            'app_s1':'Tap “Download Android APK” and wait for the file to download.','app_s2':'Open <code>institut-excellence.apk</code> and allow installation from your browser if prompted.','app_s3':'Launch “Institut Excellence” from your home screen in full-screen mode.',
+            'app_badge':'v'+APP_VERSION+' · Android APK & PWA',
             'wa_home':quote(f"Al-Ihsan Institute — Publishing House: free books on spirituality, Quranic sciences, fiqh, history and education {absolute('/en/')}" if SITE_URL else "Al-Ihsan Institute — Publishing House"),
             'wa_vid':quote(f"“Iqra’ — Read!” Discover in 3 minutes the {n} books of Al-Ihsan Institute (free PDFs): {absolute('/en/#presentation')}" if SITE_URL else "“Iqra’ — Read!” Video presentation — Al-Ihsan Institute"),
         }
@@ -649,6 +705,13 @@ def build_home(lang):
             'step1':'Pédagogie accessible','step2':'Sources & références','step3':'Transmission libre',
             'pro_eyebrow':'Une bibliothèque ouverte','pro_h2':'Un livre peut faire la différence.','pro_p':'Choisissez un titre, lisez-le en ligne, téléchargez son PDF ou partagez l’Institut.',
             'pro_cta':'Consulter le catalogue',
+            'app_eyebrow':'Application mobile · Android APK & PWA','app_h2':'Emportez toute la bibliothèque en <em>application</em>.',
+            'app_lead':'Installez gratuitement Institut de l’Excellence sur votre téléphone (Android ou iPhone) : affichage plein écran, livres audio en arrière-plan et catalogue toujours à jour automatiquement.',
+            'app_p1':'APK Android ultra-léger (< 1 Mo) · 0 pub, 0 inscription','app_p2':'Nouveaux livres et audios visibles instantanément sans mise à jour','app_p3':'Plein écran natif, lecture audio écran verrouillé et accès rapide',
+            'app_pwa_btn':'Installer l’application (PWA)','app_apk_btn':f'Télécharger l’APK Android (v{APP_VERSION})',
+            'app_dl_lbl':'téléchargements APK','app_guide_sum':'Comment installer l’APK sur Android ? (3 étapes)',
+            'app_s1':'Appuyez sur « Télécharger l’APK Android » et attendez la fin du téléchargement (< 1 Mo).','app_s2':'Ouvrez le fichier <code>institut-excellence.apk</code> puis autorisez l’installation depuis votre navigateur si Android le demande.','app_s3':'Lancez « Institut Excellence » depuis votre écran d’accueil en mode plein écran.',
+            'app_badge':'v'+APP_VERSION+' · APK Android & PWA',
             'wa_home':quote(f"Institut de l’Excellence — Maison d’édition : ouvrages de spiritualité, sciences du Coran, fiqh, histoire et éducation en accès libre {absolute('/')}" if SITE_URL else "Institut de l’Excellence — Maison d’édition"),
             'wa_vid':quote(f"« Iqra’ — Lis ! » Découvrez en 3 minutes les {n} ouvrages de l’Institut de l’Excellence (accès gratuit en PDF & éditions papier) : {absolute('/#presentation')}" if SITE_URL else "« Iqra’ — Lis ! » Présentation vidéo — Institut de l’Excellence"),
         }
@@ -675,6 +738,7 @@ def build_home(lang):
 <section class="section video-showcase" id="presentation"><div class="container video-grid"><div class="video-copy"><span class="eyebrow">{t['vid_eyebrow']}</span><h2 class="serif">{t['vid_h2']}</h2><p class="video-lead">{t['vid_lead']}</p><ul class="video-points"><li><span aria-hidden="true">✦</span> {t['vid_p1']}</li><li><span aria-hidden="true">✦</span> {t['vid_p2']}</li><li><span aria-hidden="true">✦</span> {t['vid_p3']}</li></ul><div class="video-actions"><button type="button" class="btn btn-gold" data-play-promo><span aria-hidden="true">▶</span> {t['vid_btn']}</button>{vid_lib_cta}<a class="btn btn-ghost-light" href="https://wa.me/?text={t['wa_vid']}" target="_blank" rel="noopener">{t['vid_wa']}</a></div><p class="video-stats" data-video-counter="promo-appel-lecture" data-video-ns="institut-excellence-v1"><span aria-hidden="true">◈</span> {t['vid_stats']} <strong data-video-count>—</strong> {t['vid_stats_end']}</p></div><div class="video-stage" data-promo-stage data-src-desktop="{prefix}assets/video/appel-lecture-16x9.mp4" data-src-mobile="{prefix}assets/video/appel-lecture-9x16.mp4" data-poster-desktop="{prefix}assets/video/poster-16x9.webp" data-poster-mobile="{prefix}assets/video/poster-9x16.webp"><button type="button" class="video-facade" data-promo-trigger aria-label="{h(t['vid_facade_lbl'])}"><picture><source media="(max-width: 680px)" srcset="{prefix}assets/video/poster-9x16.webp"><img src="{prefix}assets/video/poster-16x9.webp" alt="{h(t['vid_alt'])}" loading="lazy"></picture><span class="video-play-overlay"><span class="video-play-circle" aria-hidden="true">▶</span><span class="video-play-text"><strong>{t['vid_ov_title']}</strong><span>{t['vid_ov_sub']}</span></span></span></button><video class="video-player" data-promo-video controls playsinline preload="none" hidden></video><noscript><p class="video-noscript"><a href="{prefix}assets/video/appel-lecture-16x9.mp4">{t['vid_noscript']}</a></p></noscript></div></div></section>
 <section class="section catalogue" id="catalogue"><div class="container"><div class="section-header"><div><span class="eyebrow">{t['cat_eyebrow']}</span><h2 class="serif">{t['cat_h2']}</h2></div><p class="section-intro">{t['cat_intro']}</p></div><div class="toolbar"><div class="filters" role="group" aria-label="{h(t['filter_aria'])}">{filters}</div><label class="search" for="book-search"><span aria-hidden="true">⌕</span><span class="sr-only">{t['search_sr']}</span><input id="book-search" type="search" placeholder="{h(t['search_ph'])}" autocomplete="off"></label></div><p class="results-count" id="results-count" role="status" aria-live="polite">{t['results_init']}</p><div class="category-groups" id="books">{books_html}</div><div class="empty-state" id="empty-results"><p>{t['empty1']}</p><p>{t['empty2']}</p></div></div></section>
 <section class="section mission" id="mission"><div class="container"><div class="mission-grid"><div><span class="eyebrow">{t['mis_eyebrow']}</span><blockquote>{t['mis_quote']}</blockquote></div><div class="mission-copy"><p>{t['mis_p1']}</p><p>{t['mis_p2']}</p></div></div><div class="steps"><div class="step"><span class="step-symbol" aria-hidden="true">✧</span> {t['step1']}</div><div class="step"><span class="step-symbol" aria-hidden="true">◈</span> {t['step2']}</div><div class="step"><span class="step-symbol" aria-hidden="true">⌁</span> {t['step3']}</div></div></div></section>
+<section class="section app-showcase" id="application" data-app-promo><div class="container app-grid"><div class="app-copy"><span class="eyebrow">{t['app_eyebrow']}</span><h2 class="serif">{t['app_h2']}</h2><p class="app-lead">{t['app_lead']}</p><ul class="app-points"><li><span aria-hidden="true">✦</span> {t['app_p1']}</li><li><span aria-hidden="true">✦</span> {t['app_p2']}</li><li><span aria-hidden="true">✦</span> {t['app_p3']}</li></ul><div class="app-actions"><a class="btn btn-gold" href="{h(APK_DOWNLOAD_URL)}" download="institut-excellence.apk" rel="noopener" data-apk-download data-dl-trigger="app-android-apk"><span aria-hidden="true">↓</span> {t['app_apk_btn']}</a><button type="button" class="btn btn-ghost-light" data-pwa-install><span aria-hidden="true">＋</span> {t['app_pwa_btn']}</button></div><p class="app-pwa-hint" data-pwa-hint role="status" aria-live="polite" hidden></p><p class="app-stats" data-dl-counter="app-android-apk" data-dl-ns="institut-excellence-v1"><span aria-hidden="true">◈</span> <strong data-dl-count>—</strong> {t['app_dl_lbl']} · <span>{h(t['app_badge'])}</span></p><details class="app-guide"><summary>{t['app_guide_sum']}</summary><ol><li>{t['app_s1']}</li><li>{t['app_s2']}</li><li>{t['app_s3']}</li></ol></details></div><div class="app-device" aria-hidden="true"><div class="app-phone"><div class="app-phone-notch"></div><img class="app-phone-icon" src="{prefix}assets/img/icons/icon-192.png" alt="" width="84" height="84" loading="lazy"><strong class="app-phone-name">Institut Excellence</strong><span class="app-phone-sub">{len(books)} PDF · {sum(1 for x in books if safe_audio_meta(x))} Audio · FR / EN / العربية</span><div class="app-phone-pills"><span>PWA</span><span>Android APK</span><span>0 Pub</span></div></div></div></div></section>
 <section class="promise"><div class="container promise-grid"><div><span class="eyebrow">{t['pro_eyebrow']}</span><h2>{t['pro_h2']}</h2><p>{t['pro_p']}</p></div><div class="hero-actions"><a class="btn" href="#catalogue">{t['pro_cta']} <span aria-hidden="true">{t['hero_arrow']}</span></a><a class="btn btn-outline" href="https://wa.me/?text={t['wa_home']}" target="_blank" rel="noopener">{t['vid_wa']}</a></div></div></section></main>'''
     t['out'].parent.mkdir(parents=True,exist_ok=True)
     t['out'].write_text(shell(t['page_title'],t['page_desc'],t['url'],t['og'],content,prefix,lang,HOME_ALTERNATES),encoding='utf-8')
@@ -1070,7 +1134,38 @@ for b in books:
     page=shell(page_title,b['description'],f'/livres/{slug}/',f'assets/img/partage/{slug}.jpg',details,prefix,lang).replace('</head>',schema_tag+'</head>')
     (p/'index.html').write_text(page,encoding='utf-8')
 
-(ROOT/'manifest.webmanifest').write_text(json.dumps({'name':'Institut de l’Excellence — Maison d’édition','short_name':'Institut Excellence','description':'Bibliothèque gratuite des ouvrages de l’Institut de l’Excellence','start_url':'/','display':'standalone','background_color':'#faf8f2','theme_color':'#163b33','icons':[{'src':'assets/img/favicon.svg','sizes':'any','type':'image/svg+xml'}]},ensure_ascii=False,indent=2),encoding='utf-8')
+offline_content='''<main id="main" class="offline-main"><section class="section"><div class="container"><div class="offline-card"><img src="assets/img/icons/icon-192.png" alt="Institut de l’Excellence" width="76" height="76"><span class="eyebrow">Mode hors connexion · Offline · دون اتصال</span><h1 class="serif">Connexion momentanément indisponible</h1><p>Cette page n’a pas encore été mise en cache sur votre appareil. Vérifiez votre connexion Internet puis réessayez.</p><p class="offline-en">You appear to be offline and this page is not cached yet. Check your connection and try again.</p><p class="offline-ar" dir="rtl" lang="ar">يبدو أنك غير متصل بالإنترنت حاليًا وهذه الصفحة غير محفوظة بعد. تحقّق من الاتصال ثم أعد المحاولة.</p><div class="offline-actions"><button type="button" class="btn btn-primary" onclick="location.reload()">Réessayer / Retry</button><a class="btn btn-outline" href="/">Accueil / Home</a></div></div></div></section></main>'''
+(ROOT/'offline.html').write_text(shell('Hors connexion — Institut de l’Excellence','Page hors connexion de l’application Institut de l’Excellence.','/offline.html','assets/img/partage/institut-excellence.jpg',offline_content,'','fr'),encoding='utf-8')
+
+manifest_data={
+    'id':'/',
+    'name':'Institut de l’Excellence — Maison d’édition',
+    'short_name':'Institut Excellence',
+    'description':'Bibliothèque gratuite des ouvrages, livres audio et vidéos de l’Institut de l’Excellence.',
+    'lang':'fr',
+    'dir':'auto',
+    'start_url':'/?source=pwa',
+    'scope':'/',
+    'display':'standalone',
+    'display_override':['standalone','minimal-ui'],
+    'orientation':'any',
+    'background_color':'#faf8f2',
+    'theme_color':'#163b33',
+    'categories':['books','education'],
+    'icons':[
+        {'src':'assets/img/icons/icon-192.png','sizes':'192x192','type':'image/png','purpose':'any'},
+        {'src':'assets/img/icons/icon-512.png','sizes':'512x512','type':'image/png','purpose':'any'},
+        {'src':'assets/img/icons/icon-maskable-192.png','sizes':'192x192','type':'image/png','purpose':'maskable'},
+        {'src':'assets/img/icons/icon-maskable-512.png','sizes':'512x512','type':'image/png','purpose':'maskable'},
+        {'src':'assets/img/favicon.svg','sizes':'any','type':'image/svg+xml','purpose':'any'},
+    ],
+    'shortcuts':[
+        {'name':'Catalogue des ouvrages','short_name':'Ouvrages','url':'/#catalogue','icons':[{'src':'assets/img/icons/icon-192.png','sizes':'192x192','type':'image/png'}]},
+        {'name':'Vidéothèque 9/16','short_name':'Vidéos','url':'/videos/','icons':[{'src':'assets/img/icons/icon-192.png','sizes':'192x192','type':'image/png'}]},
+        {'name':'المكتبة العربية','short_name':'العربية','url':'/ar/','icons':[{'src':'assets/img/icons/icon-192.png','sizes':'192x192','type':'image/png'}]},
+    ],
+}
+(ROOT/'manifest.webmanifest').write_text(json.dumps(manifest_data,ensure_ascii=False,indent=2),encoding='utf-8')
 (ROOT/'robots.txt').write_text('User-agent: *\nAllow: /\n'+(f'Sitemap: {SITE_URL}/sitemap.xml\n' if SITE_URL else ''),encoding='utf-8')
 if SITE_URL:
     urls=[SITE_URL+'/',SITE_URL+'/en/',SITE_URL+'/ar/',SITE_URL+'/videos/',SITE_URL+'/en/videos/',SITE_URL+'/ar/videos/']+[SITE_URL+f'/livres/{b["slug"]}/' for b in books]

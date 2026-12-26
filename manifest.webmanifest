@@ -1,16 +1,92 @@
 {
+  "id": "/",
   "name": "Institut de l’Excellence — Maison d’édition",
   "short_name": "Institut Excellence",
-  "description": "Bibliothèque gratuite des ouvrages de l’Institut de l’Excellence",
-  "start_url": "/",
+  "description": "Bibliothèque gratuite des ouvrages, livres audio et vidéos de l’Institut de l’Excellence.",
+  "lang": "fr",
+  "dir": "auto",
+  "start_url": "/?source=pwa",
+  "scope": "/",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
   "background_color": "#faf8f2",
   "theme_color": "#163b33",
+  "categories": [
+    "books",
+    "education"
+  ],
   "icons": [
+    {
+      "src": "assets/img/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/img/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/img/icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/img/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
     {
       "src": "assets/img/favicon.svg",
       "sizes": "any",
-      "type": "image/svg+xml"
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Catalogue des ouvrages",
+      "short_name": "Ouvrages",
+      "url": "/#catalogue",
+      "icons": [
+        {
+          "src": "assets/img/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Vidéothèque 9/16",
+      "short_name": "Vidéos",
+      "url": "/videos/",
+      "icons": [
+        {
+          "src": "assets/img/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "المكتبة العربية",
+      "short_name": "العربية",
+      "url": "/ar/",
+      "icons": [
+        {
+          "src": "assets/img/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

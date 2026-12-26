@@ -5,8 +5,8 @@
  * - Assets UI locaux (CSS, JS, couvertures, icônes, polices) : Stale-While-Revalidate borné
  * - Gros médias (PDF, MP4, MP3, APK, requêtes Range) et origines tierces : bypass direct réseau
  */
-const SHELL_CACHE = 'ie-shell-v1';
-const ASSETS_CACHE = 'ie-assets-v1';
+const SHELL_CACHE = 'ie-shell-v2';
+const ASSETS_CACHE = 'ie-assets-v2';
 const MAX_ASSET_ENTRIES = 160;
 
 const PRECACHE_URLS = [

@@ -1459,5 +1459,33 @@
     "pdf": "pdfs/tahzib-al-quran.pdf",
     "auteur": "صلاح الدين أحمد أبو سليمان",
     "langue": "العربية"
+  },
+  {
+    "slug": "allah-est-plein-de-bienveillance-al-latif",
+    "titre": "Allah est plein de bienveillance envers Ses serviteurs — Al-Laṭīf",
+    "accroche": "Méditations autour du nom d’Allah Al-Laṭīf — Reconnaître Ses bienfaits apparents et cachés",
+    "description": "Du puits de Yûsuf aux eaux qui portèrent Mûsâ, ces méditations (24 pages) invitent à contempler le nom d’Allah Al-Laṭīf (le Subtil, le Bienveillant) et à reconnaître la sagesse de Ses bienfaits apparents et cachés jusque dans les épreuves du quotidien.",
+    "collection": "Spiritualité et purification des cœurs",
+    "categorie": "Prière & spiritualité",
+    "categorie_id": "priere",
+    "pages": 24,
+    "date": "Décembre 2026",
+    "pdf": "pdfs/allah-est-plein-de-bienveillance-al-latif.pdf",
+    "auteur": "Salah Eddine Ahmed Abou Soulaymane",
+    "langue": "Français"
+  },
+  {
+    "slug": "face-aux-dettes",
+    "titre": "Face aux dettes",
+    "accroche": "Comment les Prophètes, les Compagnons et les pieux prédécesseurs affrontaient les difficultés financières",
+    "description": "Confiance en Allah, droits des créanciers et moyens licites de s’en sortir : cet ouvrage (35 pages) rassemble les enseignements du Coran, de la Sounnah et les récits des Prophètes, des Compagnons et des pieux prédécesseurs face à l’épreuve de l’endettement, avec textes arabes, invocations et démarche pratique.",
+    "collection": "Éthique et spiritualité musulmanes",
+    "categorie": "Jurisprudence",
+    "categorie_id": "fiqh",
+    "pages": 35,
+    "date": "Décembre 2026",
+    "pdf": "pdfs/face-aux-dettes.pdf",
+    "auteur": "Salah Eddine Ahmed Abou Soulaymane",
+    "langue": "Français"
   }
 ]

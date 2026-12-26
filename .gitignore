@@ -24,4 +24,5 @@ nouveaux-livres/.lock
 audio-out/
 # Vidéos de travail locales (les MP4 publiés sont hébergés sur GitHub Releases video-v1, hors Git)
 nouvelles-videos/brouillons/
+nouvelles-videos/a-publier/*.mp4
 .video-cache/

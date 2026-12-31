@@ -1487,5 +1487,19 @@
     "pdf": "pdfs/face-aux-dettes.pdf",
     "auteur": "Salah Eddine Ahmed Abou Soulaymane",
     "langue": "Français"
+  },
+  {
+    "slug": "la-dette-la-patience-et-la-misericorde",
+    "titre": "La dette, la patience et la miséricorde",
+    "accroche": "Le répit, la remise de dette et la solidarité en islam",
+    "description": "Étude coranique, exégétique, juridique, spirituelle et sociale (52 pages) consacrée au verset « Fa-naẓiratun ilā maysarah » (Al-Baqara 2:280) : les fondements coraniques et juridiques du répit et de la remise de dette, les enseignements de la Sunna, les responsabilités réciproques du créancier et du débiteur, les bienfaits sociaux, des cas pratiques contemporains (prêt personnel, loyer, entreprise, contrats de formation), la zakat et une procédure en cinq étapes avec lexique et modèle d’accord.",
+    "collection": "Éthique et spiritualité musulmanes",
+    "categorie": "Jurisprudence",
+    "categorie_id": "fiqh",
+    "pages": 52,
+    "date": "Décembre 2026",
+    "pdf": "pdfs/la-dette-la-patience-et-la-misericorde.pdf",
+    "auteur": "Salah Eddine Ahmed Abou Soulaymane",
+    "langue": "Français"
   }
 ]
